@@ -1,0 +1,12 @@
+{
+  "name": "TSP — Teen Service Project",
+  "short_name": "TSP",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#4F46E5",
+  "description": "AI-assisted youth service, guided reflection, and e-learning platform for ages 16-24 and supervisors.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}

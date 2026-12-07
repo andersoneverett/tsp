@@ -1,0 +1,104 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+class ProgressRing extends StatelessWidget {
+  const ProgressRing({
+    super.key,
+    required this.progress,
+    this.size = 64,
+    this.strokeWidth = 6.5,
+    this.color,
+    this.label,
+  });
+
+  final double progress;
+  final double size;
+  final double strokeWidth;
+  final Color? color;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final activeColor = color ?? theme.colorScheme.primary;
+    final clamped = progress.clamp(0.0, 1.0);
+    final pctText = label ?? '${(clamped * 100).round()}%';
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: Size(size, size),
+            painter: _RingPainter(
+              progress: clamped,
+              strokeWidth: strokeWidth,
+              activeColor: activeColor,
+              trackColor: activeColor.withAlpha(36),
+            ),
+          ),
+          Text(
+            pctText,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontSize: size * 0.22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({
+    required this.progress,
+    required this.strokeWidth,
+    required this.activeColor,
+    required this.trackColor,
+  });
+
+  final double progress;
+  final double strokeWidth;
+  final Color activeColor;
+  final Color trackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final activePaint = Paint()
+      ..color = activeColor
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        2 * math.pi * progress,
+        false,
+        activePaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.trackColor != trackColor;
+  }
+}
