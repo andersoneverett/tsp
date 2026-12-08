@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/state/app_state.dart';
@@ -291,21 +291,27 @@ class _LessonViewerScreenState extends State<LessonViewerScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    for (var optIdx = 0;
-                        optIdx < lesson.quiz.options.length;
-                        optIdx++)
-                      RadioListTile<int>(
-                        contentPadding: EdgeInsets.zero,
-                        value: optIdx,
-                        groupValue: _selectedOption,
-                        title: Text(lesson.quiz.options[optIdx]),
-                        onChanged: (val) {
-                          setState(() {
-                            _selectedOption = val;
-                            _quizChecked = false;
-                          });
-                        },
+                    RadioGroup<int>(
+                      groupValue: _selectedOption,
+                      onChanged: (val) {
+                        setState(() {
+                          _selectedOption = val;
+                          _quizChecked = false;
+                        });
+                      },
+                      child: Column(
+                        children: [
+                          for (var optIdx = 0;
+                              optIdx < lesson.quiz.options.length;
+                              optIdx++)
+                            RadioListTile<int>(
+                              contentPadding: EdgeInsets.zero,
+                              value: optIdx,
+                              title: Text(lesson.quiz.options[optIdx]),
+                            ),
+                        ],
                       ),
+                    ),
                     const SizedBox(height: 6),
                     OutlinedButton(
                       onPressed: _selectedOption == null

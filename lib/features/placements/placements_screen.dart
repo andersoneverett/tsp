@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -283,7 +283,8 @@ class _FilterControls extends StatelessWidget {
         Text('Program Year / Cohort', style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: cohortFilter,
+          key: ValueKey(cohortFilter),
+          initialValue: cohortFilter,
           isExpanded: true,
           items: [
             const DropdownMenuItem(value: 'all', child: Text('All Cohorts')),

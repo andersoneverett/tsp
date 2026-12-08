@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
@@ -323,7 +323,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _selectedCohortGroup,
+                      initialValue: _selectedCohortGroup,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Reporting preference',

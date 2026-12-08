@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/state/app_state.dart';
@@ -208,10 +208,10 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Wrap(
+                        const Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: const [
+                          children: [
                             _FeatureTag('Time Logs'),
                             _FeatureTag('Monthly MSRs'),
                             _FeatureTag('Pathways Tracker'),

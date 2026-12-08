@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/state/app_state.dart';
@@ -54,7 +54,8 @@ class _ReflectionsScreenState extends State<ReflectionsScreen> {
                   builder: (context, constraints) {
                     final isNarrow = constraints.maxWidth < 700;
                     final selector = DropdownButtonFormField<String>(
-                      value: reflection.id,
+                      key: ValueKey(reflection.id),
+                      initialValue: reflection.id,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Reflection Month (MSR)',
@@ -316,7 +317,7 @@ class _ReflectionEditorBodyState extends State<_ReflectionEditorBody> {
                     const SizedBox(height: 12),
                     if (r.objectiveReflections.isNotEmpty)
                       DropdownButtonFormField<String>(
-                        value: objectiveId,
+                        initialValue: objectiveId,
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Linked Service Objective',

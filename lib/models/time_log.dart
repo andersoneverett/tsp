@@ -135,19 +135,19 @@ class TimeLogPeriod {
   });
 
   double get placementTotal =>
-      entries.fold<double>(0, (sum, e) => sum + e.placementHours);
+      entries.fold<double>(0, (acc, e) => acc + e.placementHours);
 
   double get fundraisingTotal =>
-      entries.fold<double>(0, (sum, e) => sum + e.fundraisingHours);
+      entries.fold<double>(0, (acc, e) => acc + e.fundraisingHours);
 
   double get projectTotal =>
-      entries.fold<double>(0, (sum, e) => sum + e.projectHours);
+      entries.fold<double>(0, (acc, e) => acc + e.projectHours);
 
   double get serviceDayTotal =>
-      entries.fold<double>(0, (sum, e) => sum + e.serviceDayHours);
+      entries.fold<double>(0, (acc, e) => acc + e.serviceDayHours);
 
   double get trainingTotal =>
-      entries.fold<double>(0, (sum, e) => sum + e.trainingHours);
+      entries.fold<double>(0, (acc, e) => acc + e.trainingHours);
 
   double get periodTotal =>
       placementTotal +

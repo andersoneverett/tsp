@@ -112,7 +112,7 @@ class Placement {
     if (objectives.isEmpty) return 0;
     final total = objectives.fold<double>(
       0,
-      (sum, item) => sum + item.progress,
+      (acc, item) => acc + item.progress,
     );
     return (total / objectives.length).clamp(0.0, 1.0);
   }

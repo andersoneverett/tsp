@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/state/app_state.dart';
@@ -92,7 +92,8 @@ class TimeLogsScreen extends StatelessWidget {
                         final isNarrow = constraints.maxWidth < 700;
 
                         final periodSelector = DropdownButtonFormField<String>(
-                          value: period.id,
+                          key: ValueKey(period.id),
+                          initialValue: period.id,
                           isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Reporting Period',
@@ -544,7 +545,7 @@ class _DesktopTimeRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 IconButton(
-                  tooltip: entry.note == null ? 'Add note' : entry.note,
+                  tooltip: entry.note ?? 'Add note',
                   visualDensity: VisualDensity.compact,
                   onPressed: isEditable ? onEditNote : null,
                   icon: Icon(
