@@ -1,47 +1,335 @@
 rules_version = '2';
 
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {userId} (must match request.auth.uid)
+// Fields:
+//   - firstName: string (required, <= 100 chars)
+//   - lastName: string (required, <= 100 chars)
+//   - email: string (required, <= 200 chars)
+//   - pronouns: string | null (optional, <= 60 chars)
+//   - age: int | null (optional, 13..100)
+//   - serviceTrack: string (required, <= 80 chars)
+//   - targetTransitionYear: string (optional, <= 20 chars)
+//   - careerCollegeGoals: string (optional, <= 500 chars)
+//   - mfaEnabled: bool (optional)
+//   - offlinePersistenceEnabled: bool (required)
+//   - demographicCompleted: bool (optional)
+//   - demographicSummary: string | null (optional, <= 200 chars)
+//
+// Collection: projects
+// Document ID: {projectId}
+// Fields:
+//   - userId: string (required, immutable, must equal request.auth.uid)
+//   - title: string (required, 1..160 chars)
+//   - communityNeed: string (optional, <= 2000 chars)
+//   - partnerOrg: string (optional, <= 160 chars)
+//   - serviceTrack: string (required, <= 80 chars)
+//   - startDate: timestamp (optional)
+//   - endDate: timestamp (optional)
+//   - targetHours: number (required, > 0 && <= 5000)
+//   - status: string (required, 'active' or 'completed')
+//   - issueAreas: list (optional, size <= 15)
+//   - milestones: list (optional, size <= 30)
+//   - conceptResponses: map (optional, size <= 10)
+//   - updatedAt: timestamp (required)
+//
+// Collection: checkins
+// Document ID: {checkinId}
+// Fields:
+//   - userId: string (required, immutable, must equal request.auth.uid)
+//   - projectId: string (required, 1..120 chars)
+//   - date: timestamp (required)
+//   - title: string (required, 1..160 chars)
+//   - hoursLogged: number (required, > 0 && <= 24)
+//   - category: string (required, <= 80 chars)
+//   - milestoneId: string | null (optional, <= 120 chars)
+//   - milestoneDelta: int (optional, 0..1000)
+//   - stakeholderInsight: string (optional, <= 2000 chars)
+//   - impactReflection: string (optional, <= 2000 chars)
+//   - nextStep: string (optional, <= 500 chars)
+//   - attachments: list (optional, size <= 10)
+//   - createdAt: timestamp (required, immutable)
+//
+// Collection: artifacts
+// Document ID: {artifactId}
+// Fields:
+//   - userId: string (required, immutable, must equal request.auth.uid)
+//   - projectId: string (required, <= 120 chars)
+//   - type: string (required, 'resume_bullets' | 'college_essay' | 'project_summary')
+//   - title: string (required, 1..160 chars)
+//   - commonAppSummary: string (optional, <= 300 chars)
+//   - content: string (required, <= 20000 chars)
+//   - updatedAt: timestamp (required)
+//   - isAiAssisted: bool (required)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
       return request.auth != null;
     }
 
     function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+      return isAuthenticated() && request.auth.uid == userId;
     }
 
     function isDocOwner() {
-      return isSignedIn() && resource.data.userId == request.auth.uid;
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
     }
 
     function isIncomingOwner() {
-      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+      return isAuthenticated() && request.resource.data.userId == request.auth.uid;
     }
 
-    // Individual youth user profile (strictly owner-only).
+    function userIdNotModified() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+          'firstName',
+          'lastName',
+          'email',
+          'pronouns',
+          'age',
+          'serviceTrack',
+          'targetTransitionYear',
+          'careerCollegeGoals',
+          'mfaEnabled',
+          'offlinePersistenceEnabled',
+          'demographicCompleted',
+          'demographicSummary'
+        ]) &&
+        hasRequiredFields([
+          'firstName',
+          'lastName',
+          'email',
+          'serviceTrack',
+          'offlinePersistenceEnabled'
+        ]) &&
+        isValidString(data.firstName, 0, 100) &&
+        isValidString(data.lastName, 0, 100) &&
+        isValidString(data.email, 0, 200) &&
+        isOptionalNullableString(data, 'pronouns', 60) &&
+        (!('age' in data) || data.age == null ||
+          (data.age is int && data.age >= 13 && data.age <= 100)) &&
+        isValidString(data.serviceTrack, 0, 80) &&
+        isOptionalString(data, 'targetTransitionYear', 20) &&
+        isOptionalString(data, 'careerCollegeGoals', 500) &&
+        (!('mfaEnabled' in data) || data.mfaEnabled is bool) &&
+        data.offlinePersistenceEnabled is bool &&
+        (!('demographicCompleted' in data) || data.demographicCompleted is bool) &&
+        isOptionalNullableString(data, 'demographicSummary', 200);
+    }
+
+    function isValidProject(data) {
+      return hasOnlyAllowedFields([
+          'userId',
+          'title',
+          'communityNeed',
+          'partnerOrg',
+          'serviceTrack',
+          'startDate',
+          'endDate',
+          'targetHours',
+          'status',
+          'issueAreas',
+          'milestones',
+          'conceptResponses',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'userId',
+          'title',
+          'serviceTrack',
+          'targetHours',
+          'status',
+          'updatedAt'
+        ]) &&
+        isValidString(data.userId, 1, 128) &&
+        isValidString(data.title, 1, 160) &&
+        isOptionalString(data, 'communityNeed', 2000) &&
+        isOptionalString(data, 'partnerOrg', 160) &&
+        isValidString(data.serviceTrack, 0, 80) &&
+        (!('startDate' in data) || data.startDate is timestamp) &&
+        (!('endDate' in data) || data.endDate is timestamp) &&
+        data.targetHours is number &&
+        data.targetHours > 0 &&
+        data.targetHours <= 5000 &&
+        data.status in ['active', 'completed'] &&
+        (!('issueAreas' in data) ||
+          (data.issueAreas is list && data.issueAreas.size() <= 15)) &&
+        (!('milestones' in data) ||
+          (data.milestones is list && data.milestones.size() <= 30)) &&
+        (!('conceptResponses' in data) ||
+          (data.conceptResponses is map && data.conceptResponses.size() <= 10)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCheckIn(data) {
+      return hasOnlyAllowedFields([
+          'userId',
+          'projectId',
+          'date',
+          'title',
+          'hoursLogged',
+          'category',
+          'milestoneId',
+          'milestoneDelta',
+          'stakeholderInsight',
+          'impactReflection',
+          'nextStep',
+          'attachments',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'userId',
+          'projectId',
+          'date',
+          'title',
+          'hoursLogged',
+          'category',
+          'createdAt'
+        ]) &&
+        isValidString(data.userId, 1, 128) &&
+        isValidString(data.projectId, 1, 120) &&
+        data.date is timestamp &&
+        isValidString(data.title, 1, 160) &&
+        data.hoursLogged is number &&
+        data.hoursLogged > 0 &&
+        data.hoursLogged <= 24 &&
+        isValidString(data.category, 0, 80) &&
+        isOptionalNullableString(data, 'milestoneId', 120) &&
+        (!('milestoneDelta' in data) ||
+          (data.milestoneDelta is int &&
+            data.milestoneDelta >= 0 &&
+            data.milestoneDelta <= 1000)) &&
+        isOptionalString(data, 'stakeholderInsight', 2000) &&
+        isOptionalString(data, 'impactReflection', 2000) &&
+        isOptionalString(data, 'nextStep', 500) &&
+        (!('attachments' in data) ||
+          (data.attachments is list && data.attachments.size() <= 10)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidArtifact(data) {
+      return hasOnlyAllowedFields([
+          'userId',
+          'projectId',
+          'type',
+          'title',
+          'commonAppSummary',
+          'content',
+          'updatedAt',
+          'isAiAssisted'
+        ]) &&
+        hasRequiredFields([
+          'userId',
+          'projectId',
+          'type',
+          'title',
+          'content',
+          'updatedAt',
+          'isAiAssisted'
+        ]) &&
+        isValidString(data.userId, 1, 128) &&
+        isValidString(data.projectId, 0, 120) &&
+        data.type in ['resume_bullets', 'college_essay', 'project_summary'] &&
+        isValidString(data.title, 1, 160) &&
+        isOptionalString(data, 'commonAppSummary', 300) &&
+        isValidString(data.content, 0, 20000) &&
+        data.updatedAt is timestamp &&
+        data.isAiAssisted is bool;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Individual youth user profile (strictly owner-only, contains PII).
     match /users/{userId} {
-      allow read, create, update, delete: if isOwner(userId);
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
     }
 
     // Youth-scoped Service Projects (with Concept Card responses stored directly on project doc).
     match /projects/{projectId} {
       allow read, delete: if isDocOwner();
-      allow create: if isIncomingOwner();
-      allow update: if isDocOwner() && isIncomingOwner();
+      allow create: if isIncomingOwner() && isValidProject(request.resource.data);
+      allow update: if isDocOwner() &&
+        isIncomingOwner() &&
+        userIdNotModified() &&
+        isValidProject(request.resource.data);
     }
 
     // Lightweight Milestone Check-Ins (hours + Stakeholder Listening & Impact Reflection).
     match /checkins/{checkinId} {
       allow read, delete: if isDocOwner();
-      allow create: if isIncomingOwner();
-      allow update: if isDocOwner() && isIncomingOwner();
+      allow create: if isIncomingOwner() && isValidCheckIn(request.resource.data);
+      allow update: if isDocOwner() &&
+        isIncomingOwner() &&
+        userIdNotModified() &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+        isValidCheckIn(request.resource.data);
     }
 
     // Generated Career & College Artifacts (resume bullets, Common App/essays, portfolio summaries).
     match /artifacts/{artifactId} {
       allow read, delete: if isDocOwner();
-      allow create: if isIncomingOwner();
-      allow update: if isDocOwner() && isIncomingOwner();
+      allow create: if isIncomingOwner() && isValidArtifact(request.resource.data);
+      allow update: if isDocOwner() &&
+        isIncomingOwner() &&
+        userIdNotModified() &&
+        isValidArtifact(request.resource.data);
+    }
+
+    // Explicit default-deny catch-all for all other paths.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

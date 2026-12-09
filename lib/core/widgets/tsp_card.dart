@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class TspCard extends StatelessWidget {
   const TspCard({
     super.key,
@@ -8,7 +10,7 @@ class TspCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
-    this.borderRadius = 18,
+    this.borderRadius = 16,
   });
 
   final Widget child;
@@ -21,21 +23,41 @@ class TspCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     final bgColor = color ?? theme.colorScheme.surface;
-    final stroke = borderColor ?? theme.dividerColor;
+    final stroke =
+        borderColor ?? (isLight ? AppColors.lightText : theme.dividerColor);
 
     final content = Padding(padding: padding, child: child);
 
-    return Material(
+    final cardMaterial = Material(
       color: bgColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
-        side: BorderSide(color: stroke),
+        side: BorderSide(color: stroke, width: isLight ? 2.5 : 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap != null
           ? InkWell(onTap: onTap, child: content)
           : content,
+    );
+
+    if (!isLight) {
+      return cardMaterial;
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.lightText,
+            offset: Offset(4, 4),
+            blurRadius: 0,
+          ),
+        ],
+      ),
+      child: cardMaterial,
     );
   }
 }

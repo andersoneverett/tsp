@@ -11,6 +11,14 @@ class AuthService {
 
   String? get currentUid => _auth?.currentUser?.uid;
 
+  User? get currentFirebaseUser => _auth?.currentUser;
+
+  Stream<User?> get authStateChanges =>
+      _auth?.authStateChanges() ?? const Stream<User?>.empty();
+
+  Future<UserProfile> buildProfileFromUser(User user) =>
+      _profileFromFirebaseUser(user);
+
   Future<UserProfile> _profileFromFirebaseUser(
     User user, {
     String? fallbackFirst,
@@ -23,14 +31,12 @@ class AuthService {
     final lastName = displayParts.length > 1
         ? displayParts.sublist(1).join(' ')
         : (fallbackLast ?? 'Participant');
-    final enrolledFactors = await user.multiFactor.getEnrolledFactors();
 
     return UserProfile(
       id: user.uid,
       firstName: firstName,
       lastName: lastName,
       email: user.email ?? '',
-      mfaEnabled: enrolledFactors.isNotEmpty,
     );
   }
 
@@ -41,7 +47,7 @@ class AuthService {
     final auth = _auth;
     if (auth == null) {
       throw StateError(
-        'Firebase Auth is not configured yet. Use Demo Mode or run `flutterfire configure`.',
+        'Account sign-in is temporarily unavailable. Try Demo Mode to explore the portal.',
       );
     }
 
@@ -51,7 +57,7 @@ class AuthService {
     );
     final user = credential.user;
     if (user == null) {
-      throw StateError('Sign-in succeeded without a Firebase user record.');
+      throw StateError('Sign-in succeeded without a user account.');
     }
     return _profileFromFirebaseUser(user);
   }
@@ -65,7 +71,7 @@ class AuthService {
     final auth = _auth;
     if (auth == null) {
       throw StateError(
-        'Firebase Auth is not configured yet. Use Demo Mode or run `flutterfire configure`.',
+        'Account registration is temporarily unavailable. Try Demo Mode to explore the portal.',
       );
     }
 
@@ -90,7 +96,7 @@ class AuthService {
     final auth = _auth;
     if (auth == null) {
       throw StateError(
-        'Google Sign-In requires live Firebase configuration. Launch Demo Mode or run `flutterfire configure`.',
+        'Google Sign-In is temporarily unavailable. Try Demo Mode to explore the portal.',
       );
     }
 

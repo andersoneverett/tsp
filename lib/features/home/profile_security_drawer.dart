@@ -70,7 +70,13 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
   late TextEditingController _goalsCtrl;
   late String _serviceTrack;
   bool _initialized = false;
-  String _selectedCohortGroup = 'Prefer to share aggregated age & region only';
+
+  static const List<String> _demographicOptions = [
+    'Prefer to share aggregated age & region only',
+    'Full optional demographic profile shared',
+    'Opt out of demographic reporting',
+  ];
+  String _selectedDemographicPref = _demographicOptions.first;
 
   @override
   void didChangeDependencies() {
@@ -87,6 +93,9 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
           TextEditingController(text: user.targetTransitionYear);
       _goalsCtrl = TextEditingController(text: user.careerCollegeGoals);
       _serviceTrack = user.serviceTrack;
+      if (_demographicOptions.contains(user.demographicSummary)) {
+        _selectedDemographicPref = user.demographicSummary!;
+      }
       _initialized = true;
     }
   }
@@ -273,8 +282,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
               ),
               const SizedBox(height: 10),
               TspCard(
-                color: AppColors.warning.withAlpha(18),
-                borderColor: AppColors.warning.withAlpha(75),
+                color: AppColors.civicGold.withAlpha(38),
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,12 +292,12 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                         const Icon(
                           Icons.laptop_chromebook,
                           size: 20,
-                          color: AppColors.warning,
+                          color: AppColors.lightText,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Shared Chromebook & Offline Cache',
+                            'Shared Chromebook & Offline Drafts',
                             style: theme.textTheme.titleSmall,
                           ),
                         ),
@@ -297,14 +305,29 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Keep offline caching OFF on school, library, or shared devices so your logged reflections are not retained in browser storage.',
+                      'Keep offline storage OFF on school, library, or shared devices so your logged reflections are not retained in browser storage.',
                       style: theme.textTheme.bodySmall,
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Enable offline Firestore cache'),
-                      value: user.offlinePersistenceEnabled,
-                      onChanged: state.setOfflinePersistence,
+                      title: const Text('Save drafts offline on this device'),
+                      value: state.offlinePersistenceEnabled,
+                      onChanged: (enabled) async {
+                        final applied =
+                            await state.setOfflinePersistence(enabled);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              applied || !state.isFirebaseConfigured
+                                  ? (enabled
+                                      ? 'Offline drafts enabled on this device.'
+                                      : 'Offline drafts disabled and cleared on this device.')
+                                  : 'Preference saved. Sign out and refresh for browser offline storage changes to take effect.',
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -317,41 +340,22 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.verified_user_outlined, size: 20),
+                        const Icon(Icons.lock_outline, size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Two-Factor Authentication (MFA)',
+                            'Password & Account Recovery',
                             style: theme.textTheme.titleSmall,
                           ),
                         ),
-                        StatusPill(
-                          status: user.mfaEnabled ? 'approved' : 'pending',
-                          labelOverride:
-                              user.mfaEnabled ? 'MFA Active' : 'Recommended',
-                          compact: true,
-                        ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Enable MFA verification'),
-                      value: user.mfaEnabled,
-                      onChanged: (enabled) {
-                        state.updateProfile(mfaEnabled: enabled);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              enabled
-                                  ? 'Two-Factor Authentication enabled.'
-                                  : 'MFA paused for this account.',
-                            ),
-                          ),
-                        );
-                      },
+                    const SizedBox(height: 6),
+                    Text(
+                      'Signed in with email/password? Send a password reset link anytime, or manage 2-step security in your Google Account.',
+                      style: theme.textTheme.bodySmall,
                     ),
-                    const Divider(height: 16),
+                    const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () async {
                         await state.sendPasswordReset(user.email);
@@ -359,7 +363,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Password reset link prepared for ${user.email}.',
+                              'Password reset link sent for ${user.email}.',
                             ),
                           ),
                         );
@@ -401,7 +405,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      initialValue: _selectedCohortGroup,
+                      initialValue: _selectedDemographicPref,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Reporting preference',
@@ -426,7 +430,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          setState(() => _selectedCohortGroup = val);
+                          setState(() => _selectedDemographicPref = val);
                         }
                       },
                     ),
@@ -435,7 +439,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                       onPressed: () {
                         state.updateProfile(
                           demographicCompleted: true,
-                          demographicSummary: _selectedCohortGroup,
+                          demographicSummary: _selectedDemographicPref,
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(

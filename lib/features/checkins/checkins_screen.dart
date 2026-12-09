@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,11 +22,6 @@ class CheckInsScreen extends StatelessWidget {
       builder: (_) => _LogCheckInDialog(
         userId: state.currentUser.id,
         project: project,
-        onUploadMedia: (fileName, bytes, contentType) => state.uploadCheckInMedia(
-          fileName: fileName,
-          bytes: bytes,
-          contentType: contentType,
-        ),
       ),
     );
 
@@ -377,16 +369,10 @@ class _LogCheckInDialog extends StatefulWidget {
   const _LogCheckInDialog({
     required this.userId,
     required this.project,
-    required this.onUploadMedia,
   });
 
   final String userId;
   final ServiceProject project;
-  final Future<CheckInAttachment> Function(
-    String fileName,
-    Uint8List bytes,
-    String contentType,
-  ) onUploadMedia;
 
   @override
   State<_LogCheckInDialog> createState() => _LogCheckInDialogState();
@@ -401,7 +387,6 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
   late String _category;
   String? _milestoneId;
   int _milestoneDelta = 1;
-  final List<CheckInAttachment> _attachments = [];
 
   @override
   void initState() {
@@ -547,34 +532,6 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
                   labelText: 'Next concrete step',
                 ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final fileName =
-                          'checkin_artifact_${_attachments.length + 1}.jpg';
-                      final att = await widget.onUploadMedia(
-                        fileName,
-                        Uint8List.fromList(utf8.encode('TSP snapshot $fileName')),
-                        'image/jpeg',
-                      );
-                      if (!mounted) return;
-                      setState(() => _attachments.add(att));
-                    },
-                    icon: const Icon(
-                      Icons.add_photo_alternate_outlined,
-                      size: 17,
-                    ),
-                    label: const Text('Attach Photo / PDF'),
-                  ),
-                  for (final att in _attachments)
-                    Chip(label: Text(att.fileName)),
-                ],
-              ),
             ],
           ),
         ),
@@ -604,7 +561,6 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
                 stakeholderInsight: _listeningCtrl.text.trim(),
                 impactReflection: _reflectionCtrl.text.trim(),
                 nextStep: _nextStepCtrl.text.trim(),
-                attachments: _attachments,
                 createdAt: now,
               ),
             );

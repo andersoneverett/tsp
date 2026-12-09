@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Terms of Use — Teen Service Project</title>
-  <meta name="description" content="Plain-English Terms of Use for teenserviceproject.org and the tsp_platform web application at app.teenserviceproject.org.">
+  <meta name="description" content="Plain-English Terms of Use for teenserviceproject.org and the Teen Service Project Portal at app.teenserviceproject.org.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +40,7 @@
         <span class="eyebrow eyebrow--gold">Last Updated: December 2026</span>
         <h1>Terms of Use</h1>
         <p>
-          Welcome to Teen Service Project (“TSP”). By using <strong>teenserviceproject.org</strong> or <strong>tsp_platform</strong> at <strong>app.teenserviceproject.org</strong>, you agree to these straightforward terms.
+          Welcome to Teen Service Project (“TSP”). By using <strong>teenserviceproject.org</strong> or the <strong>Teen Service Project Portal</strong> at <strong>app.teenserviceproject.org</strong>, you agree to these straightforward terms.
         </p>
 
         <h2>1. Nature of the Initiative</h2>
@@ -50,24 +50,24 @@
 
         <h2>2. User Ownership of Content</h2>
         <p>
-          You retain ownership of all project scopes, hours logs, reflection entries, uploaded attachments, and personal resume or college drafts you create inside <strong>tsp_platform</strong>. You grant TSP only the narrow technical permission required to store, display, and process that content so the app works for you.
+          You retain ownership of all project scopes, hours logs, milestone check-ins, reflection entries, and personal resume or college drafts you create inside the <strong>Teen Service Project Portal</strong>. You grant TSP only the narrow technical permission required to store, display, and process that content so the portal works for you.
         </p>
 
         <h2>3. AI-Generated Drafts &amp; Accuracy Responsibility</h2>
         <p>
-          <strong>tsp_platform</strong> provides AI-assisted drafting tools powered by Gemini via Firebase AI Logic. All AI-generated reflection summaries, resume bullets, and college narrative drafts are <strong>editable starting drafts only</strong>. You are responsible for reviewing, editing, and verifying every statement, hour count, and outcome metric before submitting an application, resume, or report.
+          The <strong>Teen Service Project Portal</strong> provides AI-assisted drafting tools powered by Gemini. All AI-generated reflection summaries, resume bullets, and college narrative drafts are <strong>editable starting drafts only</strong>. You are responsible for reviewing, editing, and verifying every statement, hour count, and outcome metric before submitting an application, resume, or report.
         </p>
 
         <h2>4. Acceptable Use</h2>
         <ul>
-          <li>Do not use the site or app to harass others, submit unlawful or fraudulent records, probe security boundaries, or overload the service with automated scraping.</li>
-          <li>Keep your login credentials and optional multi-factor authentication details secure.</li>
-          <li>If you upload media to Snapshots of Success, only upload files you have the right to share.</li>
+          <li>Do not use the site or portal to harass others, submit unlawful or fraudulent records, probe security boundaries, or overload the service with automated scraping.</li>
+          <li>Keep your sign-in credentials secure and sign out after using a shared school or library device.</li>
+          <li>Only enter or share project materials you have the right to include in your project check-ins.</li>
         </ul>
 
         <h2>5. Availability &amp; Disclaimers</h2>
         <p>
-          <strong>teenserviceproject.org</strong> and <strong>tsp_platform</strong> are provided “as is” without guarantees of uninterrupted uptime or employment/admission outcomes. Please keep personal backups of critical career or college essays.
+          <strong>teenserviceproject.org</strong> and the <strong>Teen Service Project Portal</strong> are provided “as is” without guarantees of uninterrupted uptime or employment/admission outcomes. Please keep personal backups of critical career or college essays.
         </p>
 
         <h2>6. Contact</h2>
@@ -89,6 +89,10 @@
           <p style="margin-top: 14px; color: #CBD5E1; max-width: 380px;">
             Expanding access to paid service years for youth through research, advocacy, and local action.
           </p>
+          <div class="social-row">
+            <a class="social-pill" href="https://www.instagram.com/teenserviceproject/" target="_blank" rel="noopener">Instagram</a>
+            <a class="social-pill" href="https://www.facebook.com/teenserviceproject" target="_blank" rel="noopener">Facebook</a>
+          </div>
         </div>
 
         <div>
@@ -96,7 +100,8 @@
           <ul class="footer-links">
             <li><a href="index.html">Home</a></li>
             <li><a href="research/index.html">Research &amp; Policy Briefs</a></li>
-            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">Launch tsp_platform</a></li>
+            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">Launch Youth Portal</a></li>
+            <li><a href="index.html#join">Join via Action Network</a></li>
           </ul>
         </div>
 
@@ -126,6 +131,13 @@
         var open = nav.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
+      var links = nav.querySelectorAll('a');
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener('click', function () {
+          nav.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      }
     })();
   </script>
 </body>

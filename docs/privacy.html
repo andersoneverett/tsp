@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy — Teen Service Project</title>
-  <meta name="description" content="Plain-English Privacy Policy for teenserviceproject.org and the tsp_platform web application at app.teenserviceproject.org.">
+  <meta name="description" content="Plain-English Privacy Policy for teenserviceproject.org and the Teen Service Project Portal at app.teenserviceproject.org.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +40,7 @@
         <span class="eyebrow eyebrow--blue">Last Updated: December 2026</span>
         <h1>Privacy Policy</h1>
         <p>
-          This Privacy Policy explains in plain English how Teen Service Project (“TSP”) collects, uses, and protects information across our static website (<strong>teenserviceproject.org</strong>) and our youth service-to-career web app (<strong>tsp_platform</strong> at <strong>app.teenserviceproject.org</strong>).
+          This Privacy Policy explains in plain English how Teen Service Project (“TSP”) collects, uses, and protects information across our static website (<strong>teenserviceproject.org</strong>) and our youth service-to-career web app (the <strong>Teen Service Project Portal</strong> at <strong>app.teenserviceproject.org</strong>).
         </p>
 
         <h2>1. Public Website (teenserviceproject.org)</h2>
@@ -51,13 +51,14 @@
           <li><strong>No Advertising Sales:</strong> We never sell, rent, or trade your email address or personal details to third parties.</li>
         </ul>
 
-        <h2>2. tsp_platform Web App (app.teenserviceproject.org)</h2>
+        <h2>2. Teen Service Project Portal (app.teenserviceproject.org)</h2>
         <ul>
-          <li><strong>Intended Users:</strong> <strong>tsp_platform</strong> is built for youth and young adults ages 16–24 documenting service-learning, bridge years, or service years. You can also explore the app in local Demo Mode without creating an account.</li>
-          <li><strong>Authentication &amp; Profile Data:</strong> When you sign in using Firebase Authentication (Google Sign-In or email/password), we store your basic account identifiers (name, email, optional pronouns, service track, and optional privacy-first demographic preferences).</li>
-          <li><strong>Your Service Records:</strong> Projects, service objectives, time logs, reflection notes, Pathways milestones, media uploads (in Cloud Storage for Firebase), and generated career/college artifacts are stored in your private Cloud Firestore workspace scoped to your user account.</li>
-          <li><strong>Optional Demographics:</strong> Any demographic fields in your profile drawer are strictly optional and used only in de-identified, aggregated summaries to understand youth access.</li>
-          <li><strong>AI-Assisted Reflection &amp; Artifact Drafting:</strong> When you invoke the TSP AI Copilot, your active prompt and relevant project/reflection context are sent via Firebase AI Logic (Gemini API) to generate editable reflection drafts, resume bullets, or college narrative drafts. We do not use your private reflections to serve ads.</li>
+          <li><strong>Intended Users:</strong> The <strong>Teen Service Project Portal</strong> is built for youth and young adults ages 16–24 documenting service-learning, bridge years, or service years. You can also explore the portal in local Demo Mode without creating an account.</li>
+          <li><strong>Authentication &amp; Profile Data:</strong> When you sign in using Google Sign-In or email/password, we store your basic account identifiers (name, email, optional pronouns, age, service track, career/college goals, and optional privacy-first demographic preferences).</li>
+          <li><strong>Your Service Records:</strong> Service Projects, Concept Card responses (Asset Mapping, Design Thinking, Stakeholder Listening, Impact Reflection), Milestone Check-Ins, project hours, and generated Career &amp; College Artifacts are stored in your private workspace scoped strictly to your user account.</li>
+          <li><strong>Shared-Device Chromebook Safeguard:</strong> Local offline browser storage defaults to <strong>OFF</strong> so young people using school, library, or shared Chromebooks do not leave cached drafts behind after signing out. You can opt in only on personal devices.</li>
+          <li><strong>Optional Demographics:</strong> Any demographic preference fields in your profile drawer are strictly optional and used only in de-identified, aggregated summaries to understand youth access.</li>
+          <li><strong>AI-Assisted Writing &amp; Artifact Coach:</strong> When you generate drafts with the TSP Writing &amp; Artifact Coach, your active prompt and relevant project/check-in context are sent via Gemini to generate editable reflection drafts, resume bullets, or college narrative drafts. We do not use your private reflections to serve ads.</li>
         </ul>
 
         <h2>3. Data Access, Export &amp; Deletion Requests</h2>
@@ -79,6 +80,10 @@
           <p style="margin-top: 14px; color: #CBD5E1; max-width: 380px;">
             Expanding access to paid service years for youth through research, advocacy, and local action.
           </p>
+          <div class="social-row">
+            <a class="social-pill" href="https://www.instagram.com/teenserviceproject/" target="_blank" rel="noopener">Instagram</a>
+            <a class="social-pill" href="https://www.facebook.com/teenserviceproject" target="_blank" rel="noopener">Facebook</a>
+          </div>
         </div>
 
         <div>
@@ -86,7 +91,8 @@
           <ul class="footer-links">
             <li><a href="index.html">Home</a></li>
             <li><a href="research/index.html">Research &amp; Policy Briefs</a></li>
-            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">Launch tsp_platform</a></li>
+            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">Launch Youth Portal</a></li>
+            <li><a href="index.html#join">Join via Action Network</a></li>
           </ul>
         </div>
 
@@ -116,6 +122,13 @@
         var open = nav.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
+      var links = nav.querySelectorAll('a');
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener('click', function () {
+          nav.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      }
     })();
   </script>
 </body>

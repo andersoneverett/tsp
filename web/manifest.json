@@ -1,12 +1,23 @@
 {
-  "name": "TSP — Teen Service Project",
-  "short_name": "TSP",
+  "name": "Teen Service Project Portal",
+  "short_name": "TSP Portal",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#4F46E5",
-  "description": "AI-assisted youth service, guided reflection, and e-learning platform for ages 16-24 and supervisors.",
+  "background_color": "#F4F1EA",
+  "theme_color": "#4AA1F2",
+  "description": "Guided service-learning and bridge-year portal helping youth ages 16–24 scope community projects, log milestone check-ins, and build resume and college artifacts.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
-  "icons": []
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
 }

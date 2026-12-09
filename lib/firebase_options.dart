@@ -1,18 +1,9 @@
-// Placeholder Firebase options generated before running `flutterfire configure`.
-// Replace this file by running:
-//   flutterfire configure --platforms=web,ios,android
-//
-// While `isConfigured` is false, the app cleanly starts in Demo Mode so every
-// screen can be previewed in the browser immediately.
+// Firebase configuration generated via `flutterfire configure` for project `tsp-c3b87`.
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
 class DefaultFirebaseOptions {
-  /// Set automatically to `true` when replaced with real credentials from
-  /// `flutterfire configure`.
-  static const bool isConfigured = false;
-
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;

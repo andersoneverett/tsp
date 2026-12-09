@@ -1,5 +1,7 @@
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:intl/intl.dart';
 
 import '../models/models.dart';
@@ -23,11 +25,13 @@ class CopilotMessage {
 class AiCopilotService {
   static const String modelName = 'gemini-4-hydrogen';
 
+  String? lastFallbackNotice;
+
   bool get isLiveAiAvailable => Firebase.apps.isNotEmpty;
 
   GenerativeModel? _buildModel() {
     if (!isLiveAiAvailable) return null;
-    return FirebaseAI.googleAI().generativeModel(
+    return FirebaseAI.googleAI(auth: FirebaseAuth.instance).generativeModel(
       model: modelName,
       generationConfig: GenerationConfig(
         temperature: 0.7,
@@ -193,6 +197,7 @@ class AiCopilotService {
     required String prompt,
     required bool forceDemoFallback,
   }) async {
+    lastFallbackNotice = null;
     if (forceDemoFallback || !isLiveAiAvailable) return null;
     try {
       final model = _buildModel();
@@ -202,8 +207,12 @@ class AiCopilotService {
       ]);
       final text = response.text?.trim();
       if (text != null && text.isNotEmpty) return text;
-    } catch (_) {
-      // Clean fallback to deterministic demo synthesis.
+      lastFallbackNotice =
+          'Live AI Coach returned an empty response, so this draft was built directly from your logged project and check-ins.';
+    } catch (e) {
+      debugPrint('TSP AI Coach fallback triggered: $e');
+      lastFallbackNotice =
+          'Live AI Coach could not be reached right now, so this draft was built directly from your logged project and check-ins.';
     }
     return null;
   }

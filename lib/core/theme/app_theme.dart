@@ -3,22 +3,24 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  // Harmonized with teenserviceproject.org (#4AA1F2, #0F172A, #F4F1EA)
+  // Harmonized with teenserviceproject.org (#4AA1F2, #0F172A, #F4F1EA, #FACC15)
   static const Color brandBlue = Color(0xFF4AA1F2);
   static const Color primary = Color(0xFF257FD6);
   static const Color primaryLight = Color(0xFF60B2F8);
   static const Color secondary = Color(0xFF0D9488);
   static const Color secondaryLight = Color(0xFF2DD4BF);
-  static const Color tertiary = Color(0xFFF97316);
-  static const Color tertiaryLight = Color(0xFFFB923C);
+  static const Color civicGold = Color(0xFFFACC15);
+  static const Color tertiary = Color(0xFFD97706);
+  static const Color tertiaryLight = Color(0xFFFACC15);
 
   static const Color warmPaper = Color(0xFFF4F1EA);
-  static const Color lightBackground = Color(0xFFF8FAFC);
+  static const Color slate = Color(0xFF334155);
+  static const Color lightBackground = Color(0xFFF4F1EA);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceVariant = Color(0xFFF1F5F9);
-  static const Color lightBorder = Color(0xFFCBD5E1);
+  static const Color lightSurfaceVariant = Color(0xFFF4F1EA);
+  static const Color lightBorder = Color(0xFF0F172A);
   static const Color lightText = Color(0xFF0F172A);
-  static const Color lightMuted = Color(0xFF475569);
+  static const Color lightMuted = Color(0xFF334155);
 
   static const Color darkBackground = Color(0xFF0B1120);
   static const Color darkSurface = Color(0xFF131C31);
@@ -38,11 +40,12 @@ class AppTheme {
 
   static ThemeData get light {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: AppColors.brandBlue,
       brightness: Brightness.light,
       primary: AppColors.primary,
+      onPrimary: Colors.white,
       secondary: AppColors.secondary,
-      tertiary: AppColors.tertiary,
+      tertiary: AppColors.civicGold,
       surface: AppColors.lightSurface,
       error: AppColors.danger,
     );
@@ -50,18 +53,19 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: 'Archivo',
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.lightBackground,
-      dividerColor: AppColors.lightBorder,
+      scaffoldBackgroundColor: AppColors.warmPaper,
+      dividerColor: AppColors.lightText.withAlpha(45),
       textTheme: _buildTextTheme(
         baseColor: AppColors.lightText,
         mutedColor: AppColors.lightMuted,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.lightSurface,
+        backgroundColor: AppColors.warmPaper,
         foregroundColor: AppColors.lightText,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
         centerTitle: false,
       ),
       navigationRailTheme: NavigationRailThemeData(
@@ -93,18 +97,18 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.lightSurfaceVariant,
+        fillColor: AppColors.warmPaper,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.lightBorder),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.lightText, width: 1.8),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.lightBorder),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.lightText, width: 1.8),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -113,31 +117,40 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.brandBlue,
+          foregroundColor: AppColors.lightText,
+          side: const BorderSide(color: AppColors.lightText, width: 2.5),
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: 'Archivo',
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.lightSurface,
           foregroundColor: AppColors.lightText,
-          side: const BorderSide(color: AppColors.lightBorder),
+          side: const BorderSide(color: AppColors.lightText, width: 2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: 'Archivo',
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(999),
         ),
-        side: const BorderSide(color: AppColors.lightBorder),
+        side: BorderSide(color: AppColors.lightText.withAlpha(110), width: 1.5),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -162,6 +175,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: 'Archivo',
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
       dividerColor: AppColors.darkBorder,
@@ -269,51 +283,60 @@ class AppTheme {
   }) {
     return TextTheme(
       headlineMedium: TextStyle(
-        fontSize: 26,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
+        fontFamily: 'Anton',
+        fontSize: 28,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0.4,
         color: baseColor,
       ),
       headlineSmall: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 22,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.3,
         color: baseColor,
       ),
       titleLarge: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 18,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: -0.2,
         color: baseColor,
       ),
       titleMedium: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 15,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
         color: baseColor,
       ),
       titleSmall: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 13.5,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: baseColor,
       ),
       bodyLarge: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 15,
-        height: 1.45,
+        height: 1.5,
         color: baseColor,
       ),
       bodyMedium: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 13.5,
-        height: 1.45,
+        height: 1.5,
         color: baseColor,
       ),
       bodySmall: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 12,
         height: 1.4,
         color: mutedColor,
       ),
       labelLarge: TextStyle(
+        fontFamily: 'Archivo',
         fontSize: 13,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: baseColor,
       ),
     );

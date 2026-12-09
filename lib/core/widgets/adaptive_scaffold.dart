@@ -75,7 +75,7 @@ class AdaptiveScaffold extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
+                        horizontal: 10,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
@@ -83,15 +83,23 @@ class AdaptiveScaffold extends StatelessWidget {
                         borderRadius: BorderRadius.circular(9),
                         border: Border.all(
                           color: AppColors.lightText,
-                          width: 2,
+                          width: 2.5,
                         ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: AppColors.lightText,
+                            offset: Offset(3, 3),
+                            blurRadius: 0,
+                          ),
+                        ],
                       ),
                       child: const Text(
                         'tsp',
                         style: TextStyle(
+                          fontFamily: 'Carter One',
                           color: AppColors.lightText,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
+                          fontSize: 16,
+                          height: 1.1,
                         ),
                       ),
                     ),
@@ -124,10 +132,11 @@ class AdaptiveScaffold extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.tertiary.withAlpha(26),
+                            color: AppColors.civicGold,
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: AppColors.tertiary.withAlpha(80),
+                              color: AppColors.lightText,
+                              width: 1.5,
                             ),
                           ),
                           child: Row(
@@ -138,16 +147,16 @@ class AdaptiveScaffold extends StatelessWidget {
                                     ? 'DEMO: 17yo HS'
                                     : 'DEMO: 19yo Bridge',
                                 style: const TextStyle(
-                                  color: AppColors.tertiary,
+                                  color: AppColors.lightText,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(width: 3),
                               const Icon(
                                 Icons.arrow_drop_down,
                                 size: 16,
-                                color: AppColors.tertiary,
+                                color: AppColors.lightText,
                               ),
                             ],
                           ),
@@ -204,8 +213,13 @@ class AdaptiveScaffold extends StatelessWidget {
                   ),
                 ],
                 bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(1),
-                  child: Divider(height: 1, color: theme.dividerColor),
+                  preferredSize: const Size.fromHeight(2.5),
+                  child: Container(
+                    height: theme.brightness == Brightness.light ? 2.5 : 1,
+                    color: theme.brightness == Brightness.light
+                        ? AppColors.lightText
+                        : theme.dividerColor,
+                  ),
                 ),
               ),
               body: Row(

@@ -22,11 +22,13 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
   Future<void> _generate(AppState state, {required bool useAi}) async {
     await state.generateArtifact(_selectedType, useAi: useAi);
     if (!mounted) return;
+    final notice = state.lastAiNotice;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           useAi
-              ? 'Generated editable draft from your project, Concept Cards & check-ins!'
+              ? (notice ??
+                  'Generated editable draft from your project, Concept Cards & check-ins!')
               : 'Refreshed from your latest logged records.',
         ),
       ),
@@ -165,14 +167,11 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
 
               TspCard(
                 padding: const EdgeInsets.all(14),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 8,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Icon(
                           Icons.verified_user_outlined,
@@ -180,7 +179,7 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                           color: AppColors.secondary,
                         ),
                         const SizedBox(width: 8),
-                        Flexible(
+                        Expanded(
                           child: Text(
                             'Always review and verify generated bullets, hour totals, and essays before submitting.',
                             style: theme.textTheme.bodySmall,
@@ -188,8 +187,10 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
+                      runSpacing: 4,
                       children: [
                         TextButton(
                           onPressed: () =>
@@ -380,7 +381,7 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
               OutlinedButton.icon(
                 onPressed: widget.onRefreshFromLogs,
                 icon: const Icon(Icons.sync, size: 17),
-                label: const Text('Rebuild Locally'),
+                label: const Text('Refresh from My Logs'),
               ),
               const Spacer(),
               FilledButton.icon(

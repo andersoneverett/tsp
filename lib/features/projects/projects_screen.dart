@@ -166,8 +166,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 runSpacing: 10,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  SizedBox(
-                    width: 340,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 340),
                     child: TextField(
                       controller: _searchCtrl,
                       onChanged: (_) => setState(() {}),

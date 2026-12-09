@@ -98,8 +98,8 @@ class _CopilotPanelState extends State<CopilotPanel> {
                       ),
                       Text(
                         state.isLiveAiActive
-                            ? '${AiCopilotService.modelName} • Live Firebase AI'
-                            : '${AiCopilotService.modelName} • Demo Smart Mode',
+                            ? 'Powered by Gemini • Live Coach'
+                            : 'Interactive Preview Mode',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -144,6 +144,35 @@ class _CopilotPanelState extends State<CopilotPanel> {
               ],
             ),
           ),
+          if (state.lastAiNotice != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.civicGold.withAlpha(48),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.lightText, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: AppColors.lightText,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      state.lastAiNotice!,
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           SizedBox(
             height: 36,
@@ -166,6 +195,35 @@ class _CopilotPanelState extends State<CopilotPanel> {
               itemCount: quickPrompts.length,
             ),
           ),
+          if (state.lastAiNotice != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.civicGold.withAlpha(48),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.lightText, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: AppColors.lightText,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      state.lastAiNotice!,
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           const Divider(height: 1),
           Expanded(

@@ -6,16 +6,17 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // Snapshots of Success media attachments owned by individual youth users.
+    // Check-in media attachments owned by individual youth users.
     match /snapshots/{uid}/{allPaths=**} {
       allow read: if isSignedIn() && request.auth.uid == uid;
-      allow write: if isSignedIn() &&
+      allow create, update: if isSignedIn() &&
         request.auth.uid == uid &&
         request.resource.size < 10 * 1024 * 1024 &&
         (
           request.resource.contentType.matches('image/.*') ||
           request.resource.contentType == 'application/pdf'
         );
+      allow delete: if isSignedIn() && request.auth.uid == uid;
     }
   }
 }

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/models.dart';
@@ -20,20 +22,63 @@ class AppState extends ChangeNotifier {
         _storageService = storageService ?? StorageService(),
         _copilotService = copilotService ?? AiCopilotService() {
     _loadSeedData(DemoPersona.highSchool);
+    _initAuthListener();
   }
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
   final StorageService _storageService;
   final AiCopilotService _copilotService;
+  StreamSubscription<User?>? _authSub;
 
   bool _isSignedIn = false;
   bool _isDemoMode = true;
   bool _isAuthLoading = false;
   bool _isGeneratingArtifact = false;
+  bool _offlinePersistenceEnabled = false;
   String? _authError;
   ThemeMode _themeMode = ThemeMode.light;
   DemoPersona _demoPersona = DemoPersona.highSchool;
+
+  void _initAuthListener() {
+    if (!_authService.isFirebaseReady) return;
+    _authSub = _authService.authStateChanges.listen((user) {
+      if (user != null) {
+        if ((!_isSignedIn || _isDemoMode) && !_isAuthLoading) {
+          unawaited(_restoreSessionForUser(user));
+        }
+      } else if (_isSignedIn && !_isDemoMode) {
+        _isSignedIn = false;
+        _isCopilotOpen = false;
+        _authError = null;
+        notifyListeners();
+      }
+    });
+    final existing = _authService.currentFirebaseUser;
+    if (existing != null) {
+      unawaited(_restoreSessionForUser(existing));
+    }
+  }
+
+  Future<void> _restoreSessionForUser(User user) async {
+    _isAuthLoading = true;
+    notifyListeners();
+    try {
+      final profile = await _authService.buildProfileFromUser(user);
+      await _finishLiveSignIn(profile);
+    } catch (e) {
+      _authError = e.toString().replaceFirst('Bad state: ', '');
+    } finally {
+      _isAuthLoading = false;
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
 
   UserProfile _currentUser = SeedData.bundleFor(DemoPersona.highSchool).profile;
   List<ServiceProject> _projects = [];
@@ -55,7 +100,8 @@ class AppState extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   DemoPersona get demoPersona => _demoPersona;
   UserProfile get currentUser => _currentUser;
-  bool get offlinePersistenceEnabled => _currentUser.offlinePersistenceEnabled;
+  bool get offlinePersistenceEnabled => _offlinePersistenceEnabled;
+  String? get lastAiNotice => _copilotService.lastFallbackNotice;
 
   List<ServiceProject> get projects => List.unmodifiable(_projects);
   List<MilestoneCheckIn> get checkIns => List.unmodifiable(_checkIns);
@@ -109,9 +155,6 @@ class AppState extends ChangeNotifier {
         return item;
       }
     }
-    for (final item in _artifacts) {
-      if (item.type == type) return item;
-    }
     return null;
   }
 
@@ -136,7 +179,7 @@ class AppState extends ChangeNotifier {
           isUser: false,
           timestamp: DateTime.now(),
           text:
-              'Hey ${_currentUser.firstName}! I’m your TSP Artifact Generator & Coach (powered by ${AiCopilotService.modelName}). '
+              'Hey ${_currentUser.firstName}! I’m your TSP Writing & Artifact Coach. '
               '${proj != null ? 'Active project: "${proj.title}". ' : ''}'
               'Generate Resume Bullets, Common App / Essay drafts, or a Verified Civic Portfolio directly from your logged scope, Concept Cards, and check-ins.',
         ),
@@ -163,13 +206,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setOfflinePersistence(bool enabled) {
+  Future<bool> setOfflinePersistence(bool enabled) async {
+    _offlinePersistenceEnabled = enabled;
     _currentUser = _currentUser.copyWith(offlinePersistenceEnabled: enabled);
-    if (!_isDemoMode) {
-      _firestoreService.configureOfflinePersistence(enabled);
-      _firestoreService.saveUserProfile(_currentUser);
+    var appliedNow = true;
+    if (_firestoreService.isFirebaseReady) {
+      appliedNow = await _firestoreService.configureOfflinePersistence(enabled);
+    }
+    if (!_isDemoMode && _isSignedIn) {
+      await _firestoreService.saveUserProfile(_currentUser);
     }
     notifyListeners();
+    return appliedNow;
   }
 
   Future<bool> signInWithEmail({
@@ -239,12 +287,15 @@ class AppState extends ChangeNotifier {
   Future<void> _finishLiveSignIn(UserProfile profile) async {
     _isDemoMode = false;
     _isSignedIn = true;
-    final desiredOffline = _currentUser.offlinePersistenceEnabled;
-    _firestoreService.configureOfflinePersistence(desiredOffline);
+    final desiredOffline = _offlinePersistenceEnabled;
+    await _firestoreService.configureOfflinePersistence(desiredOffline);
     final stored = await _firestoreService.fetchUserProfile(profile.id);
     _currentUser = (stored ?? profile).copyWith(
       offlinePersistenceEnabled: desiredOffline,
     );
+    if (stored == null) {
+      await _firestoreService.saveUserProfile(_currentUser);
+    }
     await _hydrateFromFirestore(_currentUser);
     _seedInitialCopilotGreeting();
   }

@@ -57,25 +57,21 @@ class StatusPill extends StatelessWidget {
 
   _PillStyle _resolveStyle(BuildContext context, String key) {
     switch (key) {
-      case 'approved':
       case 'completed':
-        return const _PillStyle(AppColors.success, 'Approved');
-      case 'submitted':
+      case 'done':
+        return const _PillStyle(AppColors.success, 'Completed');
+      case 'active':
       case 'in_progress':
-        return const _PillStyle(AppColors.info, 'Submitted');
+        return const _PillStyle(AppColors.primary, 'Active');
       case 'pending':
-        return const _PillStyle(AppColors.warning, 'Pending');
+        return const _PillStyle(AppColors.warning, 'Optional');
       case 'blocked':
         return const _PillStyle(AppColors.danger, 'Blocked');
-      case 'required':
-        return const _PillStyle(AppColors.primary, 'Required');
-      case 'elective':
-        return const _PillStyle(AppColors.secondary, 'Elective');
       case 'not_started':
         return const _PillStyle(AppColors.lightMuted, 'Not Started');
       case 'draft':
       default:
-        return const _PillStyle(AppColors.warning, 'Draft');
+        return const _PillStyle(AppColors.tertiary, 'Draft');
     }
   }
 }

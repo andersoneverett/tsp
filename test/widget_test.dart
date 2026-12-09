@@ -1,9 +1,47 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:tsp_platform/core/state/app_state.dart';
 import 'package:tsp_platform/main.dart';
+import 'package:tsp_platform/models/models.dart';
 
 void main() {
+  test('artifactByType isolates artifacts strictly to the active project', () {
+    final state = AppState();
+    state.enterDemoMode();
+    final firstId = state.activeProject!.id;
+    expect(
+      state.artifactByType('resume_bullets', projectId: firstId),
+      isNotNull,
+    );
+
+    final secondProject = ServiceProject(
+      id: 'proj-second-test',
+      userId: state.currentUser.id,
+      title: 'Neighborhood Book Drive',
+      communityNeed: 'K-5 reading access over summer',
+      partnerOrg: 'Oakwood Rec Center',
+      serviceTrack: 'High School Service-Learning',
+      startDate: DateTime(2026, 9, 1),
+      endDate: DateTime(2026, 12, 1),
+      targetHours: 30,
+      status: 'active',
+      issueAreas: const ['Education'],
+      milestones: const [],
+      updatedAt: DateTime(2026, 10, 1),
+    );
+    state.createProject(secondProject);
+
+    expect(
+      state.artifactByType('resume_bullets', projectId: 'proj-second-test'),
+      isNull,
+    );
+    expect(
+      state.artifactByType('resume_bullets', projectId: firstId)?.projectId,
+      firstId,
+    );
+  });
+
   testWidgets(
     'End-to-end youth flow: Demo Mode -> Create Project + Concept Cards -> Milestone Check-In -> Career Artifacts',
     (WidgetTester tester) async {
@@ -21,7 +59,9 @@ void main() {
       expect(find.text('Terms of Use'), findsOneWidget);
 
       // 1. Launch Demo Mode (17yo High School Service-Learning)
-      await tester.tap(find.text('Demo: 17yo High School Service-Learning'));
+      final demoBtn = find.text('Demo: 17yo High School Service-Learning');
+      await tester.ensureVisible(demoBtn);
+      await tester.tap(demoBtn);
       await tester.pumpAndSettle();
       expect(find.textContaining('Hey Marcus'), findsOneWidget);
 
