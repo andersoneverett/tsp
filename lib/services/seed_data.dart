@@ -64,29 +64,80 @@ class SeedData {
             currentCount: 28,
           ),
         ],
+        mappedAssets: const [
+          CommunityAsset(
+            id: 'asset-1',
+            name: 'Mr. DeLuca (AP CS Teacher) & Bilingual Senior Tutors',
+            bucket: 'Individuals',
+            strengthNote:
+                'Reviews Chromebook troubleshooting guides and mentors 9th-grade volunteers.',
+          ),
+          CommunityAsset(
+            id: 'asset-2',
+            name: 'Oakridge High School Computer Science Club',
+            bucket: 'Associations',
+            strengthNote:
+                'Provides rotating sophomore and junior volunteers for Tuesday/Thursday shifts.',
+          ),
+          CommunityAsset(
+            id: 'asset-3',
+            name: 'Eastside Branch Library Youth Services',
+            bucket: 'Institutions',
+            strengthNote:
+                'Coordinates the 3:30 PM homework club and promotes drop-in hours to families.',
+          ),
+          CommunityAsset(
+            id: 'asset-4',
+            name: 'Eastside Library Teen Study Room & Printers',
+            bucket: 'Physical Spaces',
+            strengthNote:
+                'Free high-speed Wi-Fi, 6 power outlets, and free color printing for tip cards.',
+          ),
+          CommunityAsset(
+            id: 'asset-5',
+            name: 'Corner Copy & Print Shop',
+            bucket: 'Local Economy',
+            strengthNote:
+                'Donates discounted lamination for bilingual quick-start reference cards.',
+          ),
+        ],
+        stewardName: 'Ms. Rosa Ortiz',
+        stewardRole: 'Youth Services Librarian',
+        stewardOrg: 'Eastside Branch Library',
+        stewardEmail: 'r.ortiz@eastsidelib.org',
+        handoffPlan:
+            'CS Club sophomores co-lead Thursday shifts starting May, laminated bilingual troubleshooting binder stays at the library reference desk, and Ms. Ortiz owns scheduling for Fall 2026.',
+        handoffCompleted: false,
+        advisorName: 'Ms. Elena Vance',
+        advisorRole: 'Guidance Counselor',
+        advisorEmail: 'evance@oakridgehs.edu',
         conceptResponses: const {
-          'asset_mapping': {
-            'spaces':
-                'Eastside Branch Library teen study room (free Wi-Fi + printer access every Tuesday/Thursday).',
-            'allies':
-                'Youth Services Librarian (Ms. Ortiz) and 3 members of our high school Computer Science Club.',
-            'leverage':
-                'Set up our help table right beside the library’s existing 3:30 PM homework club so students already visiting can drop in.',
+          ConceptCardCatalog.stage1Foundation: {
+            'quick_check_passed': 'true',
+            'motivation':
+                'As a bilingual student who learned Linux/Chromebook setup by trial and error, I wanted younger classmates to get quick help without feeling intimidated.',
+            'abcd_shift':
+                'Instead of treating Eastside as lacking tech talent, I mapped the library study room, Ms. Ortiz’s homework hour, and CS Club teammates already in place.',
+            'growth_goal':
+                'Practice patient listening—sitting beside peers so they click through fixes themselves.',
           },
-          'design_thinking': {
-            'problem_frame':
-                'First-time Chromebook users get overwhelmed by 20-page manuals when they only need 3 quick fixes (Wi-Fi, school portal login, and PDF export).',
-            'prototype':
-                'Tested a laminated 1-page visual quick-start card in English and Spanish with QR links to 45-second walkthroughs.',
-            'iteration':
-                'After watching 4 students skip the QR code, enlarged the screenshots and put the portal shortcut directly on step 1.',
+          ConceptCardCatalog.stage2Assets: {
+            'quick_check_passed': 'true',
+            'mobilize_plan':
+                'Embedded our 2-person help table right next to the 3:30 PM library homework club using CS Club volunteers and discounted laminated print cards.',
+            'connector_outreach':
+                'Partnered first with Ms. Ortiz (Youth Services Librarian) and CS Club officers to set a rotating Tuesday/Thursday schedule.',
+            'shared_benefit':
+                'Library sees stronger teen engagement while CS Club freshmen gain mentoring experience before taking over next year.',
           },
-          'stakeholder_listening': {
-            'who': '6 freshman classmates and 2 neighborhood grandparents.',
-            'insight':
-                'Several students said they avoided asking tech questions in class because they felt embarrassed falling behind.',
-            'response':
-                'Changed our table sign from "Tech Repair" to "No-Stress Peer Tech Lab" and started every session with a 2-minute check-in.',
+          ConceptCardCatalog.stage3Charter: {
+            'quick_check_passed': 'true',
+            'problem_statement':
+                '9th graders and library patrons lose homework time to 3 recurring Chromebook blockers, which our CS Club + Eastside Library partnership solves with 1-on-1 pairing.',
+            'team_norms':
+                'Two-person shifts, never grab a student’s keyboard without asking, log every session quote within 24 hours.',
+            'partner_plan':
+                'Biweekly 10-minute check-in with Ms. Ortiz at the reference desk and monthly hours review with Ms. Vance.',
           },
         },
         updatedAt: DateTime(2026, 3, 25, 17, 15),
@@ -104,10 +155,13 @@ class SeedData {
         category: 'Direct Service',
         milestoneId: 'ms-neighbors',
         milestoneDelta: 6,
+        listeningPartner: '9th-grade homework club students (Eastside Library)',
         stakeholderInsight:
             'Two 9th graders asked for tips on organizing Google Drive folders before midterms.',
         impactReflection:
             'Explaining folder shortcuts patiently reinforced how breaking tech steps down builds real confidence for peers.',
+        evidenceNote:
+            'Printed 25 laminated bilingual tip cards (v2); 6 students organized Drive folders.',
         nextStep: 'Add a 3-bullet "Drive Cleanup" box to our handout card.',
         attachments: [
           CheckInAttachment(
@@ -131,10 +185,13 @@ class SeedData {
         category: 'Listening & Reflection',
         milestoneId: 'ms-clinics',
         milestoneDelta: 1,
+        listeningPartner: 'Ms. Rosa Ortiz & 6 freshman library regulars',
         stakeholderInsight:
             'Freshmen didn’t want a lecture—they wanted quick 5-minute pairing at a side table.',
         impactReflection:
             'Learned to step back and let peers click through solutions themselves instead of taking over their keyboard.',
+        evidenceNote:
+            'Co-designed "No-Stress Peer Tech Lab" signage and 5-minute table script with Ms. Ortiz.',
         nextStep: 'Train 2 club sophomores to co-host next Tuesday.',
         createdAt: DateTime(2026, 3, 19, 16, 45),
       ),
@@ -148,10 +205,12 @@ class SeedData {
         category: 'Planning & Outreach',
         milestoneId: 'ms-clinics',
         milestoneDelta: 2,
+        listeningPartner: 'Ms. Rosa Ortiz (Youth Services Librarian)',
         stakeholderInsight:
             'Librarian Ms. Ortiz flagged that older adults also ask for help resetting library e-book logins.',
         impactReflection:
             'Practiced turning technical jargon into plain visual guides.',
+        evidenceNote: '1-page English/Spanish visual prototype PDF tested with 4 students.',
         nextStep: 'Pilot cards at Thursday drop-in.',
         createdAt: DateTime(2026, 3, 12, 18, 00),
       ),
@@ -165,10 +224,12 @@ class SeedData {
         category: 'Direct Service',
         milestoneId: 'ms-neighbors',
         milestoneDelta: 12,
+        listeningPartner: 'Oakridge CS Club sophomores & branch patrons',
         stakeholderInsight:
             'Most common blockers were forgotten password resets and PDF export formatting.',
         impactReflection:
             'Documented recurring bugs so future club volunteers don’t solve the same issue from scratch.',
+        evidenceNote: 'Shared club runbook + recurring FAQ log handed to club officers.',
         nextStep: 'Draft visual quick-start card.',
         createdAt: DateTime(2026, 3, 5, 17, 00),
       ),
@@ -184,8 +245,8 @@ class SeedData {
         updatedAt: DateTime(2026, 3, 25),
         content:
             '• Founded and staffed 9 after-school peer tech clinics at Eastside Branch Library, coaching 28 students and neighbors across 24.5 service-learning hours.\n'
-            '• Designed bilingual (English/Spanish) visual Chromebook quick-start guides using Design Thinking iterations based on user feedback.\n'
-            '• Collaborated with school CS Club peers and library staff to embed drop-in support directly inside existing homework hours.',
+            '• Mapped 5 neighborhood assets across CS Club, Corner Copy & Print, and library staff to deploy bilingual Chromebook visual guides.\n'
+            '• Built sustainability handoff charter with Youth Services Librarian Ms. Rosa Ortiz, onboarding 2 club sophomores to sustain fall sessions.',
       ),
       CareerArtifactDraft(
         id: 'art-marcus-essay',
@@ -194,17 +255,17 @@ class SeedData {
         type: 'college_essay',
         title: 'Common App Activity & Reflection Outline',
         commonAppSummary:
-            'Co-led library peer tech desk (9 clinics, 28 peers/seniors coached); designed bilingual Chromebook guides via user testing.',
+            'Co-led library peer tech desk (9 clinics, 28 peers/seniors coached); mapped 5 local assets & built steward handoff.',
         updatedAt: DateTime(2026, 3, 25),
         content:
             '1. Community Assets Mapped\n'
-            '• Built on the Eastside Branch Library teen room and Ms. Ortiz’s existing 3:30 PM homework club with 3 CS Club peers.\n\n'
+            '• Mapped 5 neighborhood assets—Eastside Library teen study room, Ms. Ortiz’s homework hour, CS Club volunteers, Mr. DeLuca, and Corner Copy & Print.\n\n'
             '2. Stakeholder Listening\n'
-            '• A 9th grader admitted avoiding tech questions in class out of embarrassment, so we shifted from fixing keyboards myself to "No-Stress Peer Tech Lab" pairing.\n\n'
+            '• Freshmen told us they skipped lectures out of embarrassment, so Ms. Ortiz and I co-designed a 5-minute "No-Stress Peer Tech Lab" pairing table.\n\n'
             '3. Action & Pivot\n'
-            '• Replaced 20-page manuals with a 1-page bilingual visual quick-card across 9 clinics (24.5 hours, 28 people coached).\n\n'
+            '• Replaced 20-page manuals with laminated bilingual visual cards across 9 clinics (24.5 hours, 28 people coached).\n\n'
             '4. Community Continuity & Next Step\n'
-            '• Documented recurring Chromebook fixes and trained 2 club sophomores with Ms. Ortiz so the help desk continues next semester.',
+            '• Documented the club runbook and onboarded 2 CS Club sophomores with Steward Ms. Ortiz so clinics continue after graduation.',
       ),
       CareerArtifactDraft(
         id: 'art-marcus-summary',
@@ -214,14 +275,14 @@ class SeedData {
         title: 'Verified High School Service Summary',
         updatedAt: DateTime(2026, 3, 25),
         content:
+            'VERIFIED HIGH SCHOOL SERVICE-LEARNING SUMMARY\n'
             'Student: Marcus Alvarez (Class of 2027 • Age 17)\n'
             'Context: High School Graduation Requirement\n'
             'Project: Neighborhood Tech & Homework Help Desk (Eastside Branch Library)\n'
-            'Verified Service Hours: 24.5 / 60.0 hrs across 4 timestamped check-ins\n'
-            'Milestones:\n'
-            '  • Host After-School Tech Drop-In Clinics: 9 / 15 Clinics Hosted\n'
-            '  • Coach Peers & Neighbors 1-on-1: 28 / 40 People Helped\n'
-            'Completed Concept Playbooks: Asset Mapping, Design Thinking, Stakeholder Listening',
+            'Verified Hours Logged: 24.5 / 60 hrs across 4 timestamped check-ins\n'
+            '5-Bucket Community Assets Documented: 5 / 5\n'
+            'Community Steward: Ms. Rosa Ortiz (Youth Services Librarian, Eastside Branch Library)\n'
+            'Guidance Counselor / Advisor: Ms. Elena Vance (Guidance Counselor)',
       ),
     ];
 

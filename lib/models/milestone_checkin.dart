@@ -58,8 +58,10 @@ class MilestoneCheckIn {
   final String category;
   final String? milestoneId;
   final int milestoneDelta;
+  final String listeningPartner;
   final String stakeholderInsight;
   final String impactReflection;
+  final String evidenceNote;
   final String nextStep;
   final List<CheckInAttachment> attachments;
   final DateTime createdAt;
@@ -74,8 +76,10 @@ class MilestoneCheckIn {
     this.category = 'Direct Service',
     this.milestoneId,
     this.milestoneDelta = 0,
+    this.listeningPartner = '',
     this.stakeholderInsight = '',
     this.impactReflection = '',
+    this.evidenceNote = '',
     this.nextStep = '',
     this.attachments = const [],
     required this.createdAt,
@@ -91,8 +95,10 @@ class MilestoneCheckIn {
     String? category,
     String? milestoneId,
     int? milestoneDelta,
+    String? listeningPartner,
     String? stakeholderInsight,
     String? impactReflection,
+    String? evidenceNote,
     String? nextStep,
     List<CheckInAttachment>? attachments,
     DateTime? createdAt,
@@ -107,8 +113,10 @@ class MilestoneCheckIn {
       category: category ?? this.category,
       milestoneId: milestoneId ?? this.milestoneId,
       milestoneDelta: milestoneDelta ?? this.milestoneDelta,
+      listeningPartner: listeningPartner ?? this.listeningPartner,
       stakeholderInsight: stakeholderInsight ?? this.stakeholderInsight,
       impactReflection: impactReflection ?? this.impactReflection,
+      evidenceNote: evidenceNote ?? this.evidenceNote,
       nextStep: nextStep ?? this.nextStep,
       attachments: attachments ?? this.attachments,
       createdAt: createdAt ?? this.createdAt,
@@ -125,8 +133,10 @@ class MilestoneCheckIn {
       'category': category,
       'milestoneId': milestoneId,
       'milestoneDelta': milestoneDelta,
+      'listeningPartner': listeningPartner,
       'stakeholderInsight': stakeholderInsight,
       'impactReflection': impactReflection,
+      'evidenceNote': evidenceNote,
       'nextStep': nextStep,
       'attachments': attachments.map((a) => a.toMap()).toList(),
       'createdAt': toFirestoreTimestamp(createdAt),
@@ -145,8 +155,10 @@ class MilestoneCheckIn {
       category: (data['category'] as String?) ?? 'Direct Service',
       milestoneId: data['milestoneId'] as String?,
       milestoneDelta: toIntValue(data['milestoneDelta']),
+      listeningPartner: (data['listeningPartner'] as String?) ?? '',
       stakeholderInsight: (data['stakeholderInsight'] as String?) ?? '',
       impactReflection: (data['impactReflection'] as String?) ?? '',
+      evidenceNote: (data['evidenceNote'] as String?) ?? '',
       nextStep: (data['nextStep'] as String?) ?? '',
       attachments: rawAttachments
           .whereType<Map<String, dynamic>>()

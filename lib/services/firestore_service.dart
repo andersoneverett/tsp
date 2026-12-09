@@ -90,4 +90,56 @@ class FirestoreService {
         .doc(artifact.id)
         .set(artifact.toFirestore(), SetOptions(merge: true));
   }
+
+  Future<List<VerificationRequest>> fetchVerifications(String userId) async {
+    final db = _db;
+    if (db == null) return [];
+    final snap = await db
+        .collection('verifications')
+        .where('userId', isEqualTo: userId)
+        .get();
+    final list = snap.docs.map(VerificationRequest.fromFirestore).toList();
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
+
+  Future<VerificationRequest?> fetchVerificationByToken(String tokenId) async {
+    final db = _db;
+    if (db == null || tokenId.trim().isEmpty) return null;
+    final doc = await db.collection('verifications').doc(tokenId.trim()).get();
+    if (!doc.exists) return null;
+    return VerificationRequest.fromFirestore(doc);
+  }
+
+  Future<void> createVerificationRequest(VerificationRequest request) async {
+    final db = _db;
+    if (db == null) return;
+    await db
+        .collection('verifications')
+        .doc(request.id)
+        .set(request.toFirestore());
+  }
+
+  Future<void> deleteVerificationRequest(String tokenId) async {
+    final db = _db;
+    if (db == null) return;
+    await db.collection('verifications').doc(tokenId).delete();
+  }
+
+  Future<void> submitVerificationSignOff({
+    required String tokenId,
+    required String signedName,
+    required String endorsementNote,
+    required DateTime verifiedAt,
+  }) async {
+    final db = _db;
+    if (db == null) return;
+    await db.collection('verifications').doc(tokenId).update(
+          VerificationRequest.toAdultSignOffUpdate(
+            signedName: signedName,
+            endorsementNote: endorsementNote,
+            verifiedAt: verifiedAt,
+          ),
+        );
+  }
 }

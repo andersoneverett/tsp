@@ -6,7 +6,7 @@ class CareerArtifactDraft {
   final String id;
   final String userId;
   final String projectId;
-  final String type; // 'resume_bullets' | 'college_essay' | 'project_summary'
+  final String type; // 'resume_bullets' | 'college_essay' | 'project_summary' | 'steward_handoff'
   final String title;
   final String commonAppSummary;
   final String content;
@@ -30,10 +30,12 @@ class CareerArtifactDraft {
       case 'resume_bullets':
         return 'Resume Bullets';
       case 'college_essay':
-        return 'College & Scholarship Essay';
+        return 'Common App & Essay';
+      case 'steward_handoff':
+        return 'Steward Handoff Brief';
       case 'project_summary':
       default:
-        return 'Verified Project Summary';
+        return 'Verification Packet';
     }
   }
 

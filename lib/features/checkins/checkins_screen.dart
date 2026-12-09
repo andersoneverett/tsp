@@ -84,9 +84,8 @@ class CheckInsScreen extends StatelessWidget {
     final progress = project.targetHours > 0
         ? (totalHours / project.targetHours).clamp(0.0, 1.0)
         : 0.0;
-    final listeningConcept =
-        ConceptCardCatalog.byId('stakeholder_listening');
-    final impactConcept = ConceptCardCatalog.byId('impact_reflection');
+    final stage3Card = ConceptCardCatalog.byId(ConceptCardCatalog.stage3Charter);
+    final stage4Card = ConceptCardCatalog.byId(ConceptCardCatalog.stage4Sustain);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -210,27 +209,25 @@ class CheckInsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Embedded Stakeholder Listening & Impact Reflection Concept Cards
-              if (listeningConcept != null || impactConcept != null) ...[
+              // Embedded Stages 3–4 Curriculum Labs (Partnerships & Continuity)
+              if (stage3Card != null || stage4Card != null) ...[
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final isWide = constraints.maxWidth >= 820;
-                    if (isWide &&
-                        listeningConcept != null &&
-                        impactConcept != null) {
+                    if (isWide && stage3Card != null && stage4Card != null) {
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
                             child: EmbeddedConceptCard(
-                              concept: listeningConcept,
+                              concept: stage3Card,
                               project: project,
                             ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: EmbeddedConceptCard(
-                              concept: impactConcept,
+                              concept: stage4Card,
                               project: project,
                             ),
                           ),
@@ -239,16 +236,16 @@ class CheckInsScreen extends StatelessWidget {
                     }
                     return Column(
                       children: [
-                        if (listeningConcept != null)
+                        if (stage3Card != null)
                           EmbeddedConceptCard(
-                            concept: listeningConcept,
+                            concept: stage3Card,
                             project: project,
                           ),
-                        if (listeningConcept != null && impactConcept != null)
+                        if (stage3Card != null && stage4Card != null)
                           const SizedBox(height: 12),
-                        if (impactConcept != null)
+                        if (stage4Card != null)
                           EmbeddedConceptCard(
-                            concept: impactConcept,
+                            concept: stage4Card,
                             project: project,
                           ),
                       ],
@@ -353,6 +350,13 @@ class _CheckInCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(item.title, style: theme.textTheme.titleLarge),
+          if (item.listeningPartner.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Community Member / Steward Engaged: ${item.listeningPartner}',
+              style: theme.textTheme.labelLarge,
+            ),
+          ],
           if (item.stakeholderInsight.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
@@ -367,6 +371,15 @@ class _CheckInCard extends StatelessWidget {
             Text('Impact Reflection', style: theme.textTheme.labelLarge),
             const SizedBox(height: 2),
             Text(item.impactReflection, style: theme.textTheme.bodyMedium),
+          ],
+          if (item.evidenceNote.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Tangible Evidence / Output Produced',
+              style: theme.textTheme.labelLarge,
+            ),
+            const SizedBox(height: 2),
+            Text(item.evidenceNote, style: theme.textTheme.bodyMedium),
           ],
           if (item.nextStep.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -416,8 +429,10 @@ class _LogCheckInDialog extends StatefulWidget {
 class _LogCheckInDialogState extends State<_LogCheckInDialog> {
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _hoursCtrl = TextEditingController(text: '3.0');
+  final TextEditingController _partnerCtrl = TextEditingController();
   final TextEditingController _listeningCtrl = TextEditingController();
   final TextEditingController _reflectionCtrl = TextEditingController();
+  final TextEditingController _evidenceCtrl = TextEditingController();
   final TextEditingController _nextStepCtrl = TextEditingController();
   late String _category;
   String? _milestoneId;
@@ -436,8 +451,10 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
   void dispose() {
     _titleCtrl.dispose();
     _hoursCtrl.dispose();
+    _partnerCtrl.dispose();
     _listeningCtrl.dispose();
     _reflectionCtrl.dispose();
+    _evidenceCtrl.dispose();
     _nextStepCtrl.dispose();
     super.dispose();
   }
@@ -544,6 +561,14 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
               ],
               const SizedBox(height: 12),
               TextField(
+                controller: _partnerCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Community Member / Steward Engaged',
+                  hintText: 'e.g., Ms. Rosa Ortiz or 9th-grade homework club peers',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
                 controller: _listeningCtrl,
                 maxLines: 2,
                 decoration: const InputDecoration(
@@ -558,6 +583,14 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
                 decoration: const InputDecoration(
                   labelText: 'Impact Reflection (outcomes & skills)',
                   hintText: 'What changed or what skill did you strengthen?',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _evidenceCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Tangible Evidence / Output Produced',
+                  hintText: 'e.g., 15 flyers distributed, 4 laptops set up',
                 ),
               ),
               const SizedBox(height: 12),
@@ -593,8 +626,10 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
                 category: _category,
                 milestoneId: _milestoneId,
                 milestoneDelta: _milestoneDelta,
+                listeningPartner: _partnerCtrl.text.trim(),
                 stakeholderInsight: _listeningCtrl.text.trim(),
                 impactReflection: _reflectionCtrl.text.trim(),
+                evidenceNote: _evidenceCtrl.text.trim(),
                 nextStep: _nextStepCtrl.text.trim(),
                 createdAt: now,
               ),

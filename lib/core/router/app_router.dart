@@ -7,19 +7,27 @@ import '../../features/checkins/checkins_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/projects/project_detail_screen.dart';
 import '../../features/projects/projects_screen.dart';
+import '../../features/verify/verify_screen.dart';
 import '../state/app_state.dart';
 import '../widgets/adaptive_scaffold.dart';
 
-GoRouter createAppRouter(AppState appState) {
+GoRouter createAppRouter(
+  AppState appState, {
+  String? initialLocation,
+}) {
   return GoRouter(
-    initialLocation: '/auth',
+    initialLocation: initialLocation,
     refreshListenable: appState,
     redirect: (BuildContext context, GoRouterState state) {
-      final isAuthRoute = state.matchedLocation == '/auth';
+      final path = state.uri.path;
+      if (path.startsWith('/verify/')) {
+        return null;
+      }
+      final isAuthRoute = path == '/auth';
       if (!appState.isSignedIn && !isAuthRoute) {
         return '/auth';
       }
-      if (appState.isSignedIn && isAuthRoute) {
+      if (appState.isSignedIn && (isAuthRoute || path == '/')) {
         return '/home';
       }
       return null;
@@ -28,6 +36,12 @@ GoRouter createAppRouter(AppState appState) {
       GoRoute(
         path: '/auth',
         builder: (context, state) => const AuthGateScreen(),
+      ),
+      GoRoute(
+        path: '/verify/:token',
+        builder: (context, state) => VerifyScreen(
+          token: state.pathParameters['token'] ?? '',
+        ),
       ),
       ShellRoute(
         builder: (context, state, child) {
@@ -49,7 +63,11 @@ GoRouter createAppRouter(AppState appState) {
                 path: ':id',
                 builder: (context, state) {
                   final id = state.pathParameters['id'] ?? '';
-                  return ProjectDetailScreen(projectId: id);
+                  final tab = int.tryParse(
+                        state.uri.queryParameters['tab'] ?? '',
+                      ) ??
+                      0;
+                  return ProjectDetailScreen(projectId: id, initialTab: tab);
                 },
               ),
             ],

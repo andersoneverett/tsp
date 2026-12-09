@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/models.dart';
@@ -35,6 +36,7 @@ class AppState extends ChangeNotifier {
   List<ServiceProject> _projects = [];
   List<MilestoneCheckIn> _checkIns = [];
   List<CareerArtifactDraft> _artifacts = [];
+  List<VerificationRequest> _verifications = [];
   String _selectedProjectId = '';
 
   void _initAuthListener() {
@@ -87,6 +89,31 @@ class AppState extends ChangeNotifier {
   List<ServiceProject> get projects => List.unmodifiable(_projects);
   List<MilestoneCheckIn> get checkIns => List.unmodifiable(_checkIns);
   List<CareerArtifactDraft> get artifacts => List.unmodifiable(_artifacts);
+  List<VerificationRequest> get verifications =>
+      List.unmodifiable(_verifications);
+
+  List<VerificationRequest> verificationsForProject(String projectId) =>
+      _verifications.where((v) => v.projectId == projectId).toList();
+
+  VerificationRequest? latestVerificationForRole(
+    String projectId,
+    String roleType,
+  ) {
+    final matching = _verifications
+        .where((v) => v.projectId == projectId && v.verifierRoleType == roleType)
+        .toList();
+    if (matching.isEmpty) return null;
+    matching.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return matching.first;
+  }
+
+  VerificationRequest? localVerificationByToken(String tokenId) {
+    final target = tokenId.trim();
+    for (final v in _verifications) {
+      if (v.id == target) return v;
+    }
+    return null;
+  }
 
   ServiceProject? get activeProject {
     if (_projects.isEmpty) return null;
@@ -139,6 +166,7 @@ class AppState extends ChangeNotifier {
     _projects = bundle.projects;
     _checkIns = bundle.checkIns;
     _artifacts = bundle.artifacts;
+    _verifications = [];
     _selectedProjectId = _projects.isNotEmpty ? _projects.first.id : '';
   }
 
@@ -231,6 +259,10 @@ class AppState extends ChangeNotifier {
       final remoteArtifacts =
           await _firestoreService.fetchArtifacts(profile.id);
       _artifacts = remoteArtifacts;
+
+      final remoteVerifications =
+          await _firestoreService.fetchVerifications(profile.id);
+      _verifications = remoteVerifications;
     } catch (_) {
       // Keep empty/clean list if Firestore has no documents yet.
     }
@@ -315,8 +347,28 @@ class AppState extends ChangeNotifier {
     final nextMap = Map<String, Map<String, String>>.from(
       target.conceptResponses,
     );
-    nextMap[conceptId] = Map<String, String>.from(responses);
+    final merged = Map<String, String>.from(nextMap[conceptId] ?? const {});
+    merged.addAll(responses);
+    nextMap[conceptId] = merged;
     updateProject(target.copyWith(conceptResponses: nextMap));
+  }
+
+  void addProjectAsset(String projectId, CommunityAsset asset) {
+    final target = projectById(projectId);
+    if (target == null) return;
+    updateProject(
+      target.copyWith(mappedAssets: [...target.mappedAssets, asset]),
+    );
+  }
+
+  void removeProjectAsset(String projectId, String assetId) {
+    final target = projectById(projectId);
+    if (target == null) return;
+    updateProject(
+      target.copyWith(
+        mappedAssets: target.mappedAssets.where((a) => a.id != assetId).toList(),
+      ),
+    );
   }
 
   void logMilestoneCheckIn(MilestoneCheckIn checkIn) {
@@ -396,6 +448,13 @@ class AppState extends ChangeNotifier {
       );
       commonAppSummary = scaffold.commonApp150;
       content = scaffold.essayScaffold;
+    } else if (type == 'steward_handoff') {
+      title = 'Community Steward Handoff Brief';
+      content = _artifactBuilder.buildStewardHandoffBrief(
+        _currentUser,
+        project,
+        projectCheckIns,
+      );
     } else {
       content = _artifactBuilder.buildVerifiedPortfolioSummary(
         _currentUser,
@@ -428,6 +487,120 @@ class AppState extends ChangeNotifier {
     );
     saveArtifact(draft);
     return draft;
+  }
+
+  Future<VerificationRequest> createVerificationRequest({
+    required ServiceProject project,
+    required String verifierRoleType,
+    required String verifierName,
+    String verifierTitle = '',
+    String verifierOrg = '',
+    String verifierEmail = '',
+  }) async {
+    final projectCheckIns = checkInsForProject(project.id);
+    final totalHours =
+        projectCheckIns.fold<double>(0, (acc, c) => acc + c.hoursLogged);
+
+    final categoryTotals = <String, double>{};
+    for (final c in projectCheckIns) {
+      final cat = c.category.trim().isNotEmpty ? c.category.trim() : 'General';
+      categoryTotals[cat] = (categoryTotals[cat] ?? 0) + c.hoursLogged;
+    }
+
+    final evidence = projectCheckIns
+        .map((c) => c.evidenceNote.trim())
+        .where((note) => note.isNotEmpty)
+        .take(10)
+        .toList();
+
+    final now = DateTime.now();
+    final request = VerificationRequest(
+      id: VerificationRequest.generateToken(),
+      userId: _currentUser.id,
+      projectId: project.id,
+      verifierRoleType: verifierRoleType,
+      verifierName: verifierName.trim(),
+      verifierTitle: verifierTitle.trim(),
+      verifierOrg: verifierOrg.trim(),
+      verifierEmail: verifierEmail.trim(),
+      status: VerificationRequest.statusPending,
+      studentName: _currentUser.fullName,
+      serviceTrack: _currentUser.serviceTrack,
+      projectTitle: project.title,
+      partnerOrg: project.partnerOrg,
+      dateRange:
+          '${DateFormat.yMMMd().format(project.startDate)} – ${DateFormat.yMMMd().format(project.endDate)}',
+      snapshotTotalHours: totalHours,
+      hoursByCategory: categoryTotals,
+      completedStages: project.completedStageLabels,
+      mappedAssetCount: project.mappedAssets.length,
+      handoffPlanSummary: project.handoffPlan.trim(),
+      evidenceHighlights: evidence,
+      signedName: '',
+      endorsementNote: '',
+      verifiedAt: null,
+      createdAt: now,
+      expiresAt: now.add(const Duration(days: 30)),
+    );
+
+    _verifications = [request, ..._verifications];
+    if (!_isDemoMode) {
+      await _firestoreService.createVerificationRequest(request);
+    }
+    notifyListeners();
+    return request;
+  }
+
+  /// Resolves a verification token, checking local state first (covers Sample
+  /// High School Preview / widget tests) before querying public Firestore doc.
+  Future<VerificationRequest?> fetchVerificationByToken(String tokenId) async {
+    final local = localVerificationByToken(tokenId);
+    if (local != null) return local;
+    return _firestoreService.fetchVerificationByToken(tokenId);
+  }
+
+  Future<VerificationRequest> completeVerificationSignOff({
+    required VerificationRequest request,
+    required String signedName,
+    required String endorsementNote,
+  }) async {
+    if (request.isExpired) {
+      throw StateError('This verification link has expired.');
+    }
+    if (!request.isPending) {
+      throw StateError('This verification request has already been signed.');
+    }
+    if (signedName.trim().isEmpty) {
+      throw StateError('Please enter your full name as an electronic signature.');
+    }
+
+    final verifiedAt = DateTime.now();
+    final isLocalOnly =
+        _isDemoMode && _verifications.any((v) => v.id == request.id);
+    if (!isLocalOnly) {
+      await _firestoreService.submitVerificationSignOff(
+        tokenId: request.id,
+        signedName: signedName,
+        endorsementNote: endorsementNote,
+        verifiedAt: verifiedAt,
+      );
+    }
+
+    final updated = request.copyWith(
+      status: VerificationRequest.statusVerified,
+      signedName: signedName.trim(),
+      endorsementNote: endorsementNote.trim(),
+      verifiedAt: verifiedAt,
+    );
+
+    if (_verifications.any((v) => v.id == updated.id)) {
+      _verifications = [
+        for (final v in _verifications)
+          if (v.id == updated.id) updated else v,
+      ];
+      notifyListeners();
+    }
+    return updated;
   }
 }
 

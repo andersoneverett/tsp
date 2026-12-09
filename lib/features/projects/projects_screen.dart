@@ -69,7 +69,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final state = AppStateScope.of(context);
     final filtered = _filterProjects(state.projects);
     final activeProject = state.activeProject;
-    final ideateConcepts = ConceptCardCatalog.byStage('ideate');
+    final stage1Card = ConceptCardCatalog.byId(ConceptCardCatalog.stage1Foundation);
+    final stage2Card = ConceptCardCatalog.byId(ConceptCardCatalog.stage2Assets);
     final theme = Theme.of(context);
 
     return SingleChildScrollView(
@@ -98,7 +99,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Define your community need, set milestones, and save Asset Mapping & Design Thinking directly onto your project.',
+                          'Define your community need, complete Stages 1–2 of the ABCD curriculum, and open any project for its 5-Bucket Asset Map and Steward Charter.',
                           style: theme.textTheme.bodySmall,
                         ),
                       ],
@@ -113,30 +114,32 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Embedded Ideation Concept Cards on Active Project
-              if (activeProject != null) ...[
+              // Embedded Stages 1–2 ABCD Curriculum Labs on Active Project
+              if (activeProject != null &&
+                  stage1Card != null &&
+                  stage2Card != null) ...[
                 Text(
-                  'Embedded Ideation Playbooks — ${activeProject.title}',
+                  'Curriculum Labs (Stages 1 & 2) — ${activeProject.title}',
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 10),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final isWide = constraints.maxWidth >= 820;
-                    if (isWide && ideateConcepts.length >= 2) {
+                    if (isWide) {
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
                             child: EmbeddedConceptCard(
-                              concept: ideateConcepts[0],
+                              concept: stage1Card,
                               project: activeProject,
                             ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: EmbeddedConceptCard(
-                              concept: ideateConcepts[1],
+                              concept: stage2Card,
                               project: activeProject,
                             ),
                           ),
@@ -145,13 +148,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     }
                     return Column(
                       children: [
-                        for (var i = 0; i < ideateConcepts.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 12),
-                          EmbeddedConceptCard(
-                            concept: ideateConcepts[i],
-                            project: activeProject,
-                          ),
-                        ],
+                        EmbeddedConceptCard(
+                          concept: stage1Card,
+                          project: activeProject,
+                        ),
+                        const SizedBox(height: 12),
+                        EmbeddedConceptCard(
+                          concept: stage2Card,
+                          project: activeProject,
+                        ),
                       ],
                     );
                   },
@@ -350,7 +355,8 @@ class _ProjectCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Term: ${DateFormat.yMMMd().format(project.startDate)} – ${DateFormat.yMMMd().format(project.endDate)} • '
-            '${project.savedConceptsCount}/4 Concept Cards saved',
+            'Stage ${project.currentStage}/4 • ${project.mappedAssets.length}/5 Assets • '
+            '${project.savedConceptsCount}/4 Labs saved',
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),

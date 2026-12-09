@@ -36,7 +36,17 @@ rules_version = '2';
 //   - status: string (required, 'active' or 'completed')
 //   - issueAreas: list (optional, size <= 15)
 //   - milestones: list (optional, size <= 30)
+//   - mappedAssets: list (optional, size <= 50)
 //   - conceptResponses: map (optional, size <= 10)
+//   - stewardName: string (optional, <= 120 chars)
+//   - stewardRole: string (optional, <= 120 chars)
+//   - stewardOrg: string (optional, <= 160 chars)
+//   - stewardEmail: string (optional, <= 200 chars)
+//   - handoffPlan: string (optional, <= 2000 chars)
+//   - handoffCompleted: bool (optional)
+//   - advisorName: string (optional, <= 120 chars)
+//   - advisorRole: string (optional, <= 120 chars)
+//   - advisorEmail: string (optional, <= 200 chars)
 //   - updatedAt: timestamp (required)
 //
 // Collection: checkins
@@ -50,8 +60,10 @@ rules_version = '2';
 //   - category: string (required, <= 80 chars)
 //   - milestoneId: string | null (optional, <= 120 chars)
 //   - milestoneDelta: int (optional, 0..1000)
+//   - listeningPartner: string (optional, <= 160 chars)
 //   - stakeholderInsight: string (optional, <= 2000 chars)
 //   - impactReflection: string (optional, <= 2000 chars)
+//   - evidenceNote: string (optional, <= 1000 chars)
 //   - nextStep: string (optional, <= 500 chars)
 //   - attachments: list (optional, size <= 10)
 //   - createdAt: timestamp (required, immutable)
@@ -61,12 +73,41 @@ rules_version = '2';
 // Fields:
 //   - userId: string (required, immutable, must equal request.auth.uid)
 //   - projectId: string (required, <= 120 chars)
-//   - type: string (required, 'resume_bullets' | 'college_essay' | 'project_summary')
+//   - type: string (required, 'resume_bullets' | 'college_essay' | 'project_summary' | 'steward_handoff')
 //   - title: string (required, 1..160 chars)
 //   - commonAppSummary: string (optional, <= 300 chars)
 //   - content: string (required, <= 20000 chars)
 //   - updatedAt: timestamp (required)
 //   - isAiAssisted: bool (optional, backward-compatible with existing docs)
+//
+// Collection: verifications
+// Document ID: {tokenId} (24..64 chars, unguessable token)
+// Fields:
+//   - id: string (required, immutable, 24..64 chars, must equal {tokenId})
+//   - userId: string (required, immutable, 1..128 chars, must equal request.auth.uid)
+//   - projectId: string (required, immutable, 1..120 chars)
+//   - verifierRoleType: string (required, immutable, 'steward' | 'advisor')
+//   - verifierName: string (required, immutable, 1..120 chars)
+//   - verifierTitle: string (required, immutable, 0..120 chars)
+//   - verifierOrg: string (required, immutable, 0..160 chars)
+//   - verifierEmail: string (required, immutable, 0..200 chars)
+//   - status: string (required, 'pending' on create, transitions to 'verified' on sign-off)
+//   - studentName: string (required, immutable, 1..160 chars)
+//   - serviceTrack: string (required, immutable, 0..80 chars)
+//   - projectTitle: string (required, immutable, 1..160 chars)
+//   - partnerOrg: string (required, immutable, 0..160 chars)
+//   - dateRange: string (required, immutable, 0..120 chars)
+//   - snapshotTotalHours: number (required, immutable, 0..5000)
+//   - hoursByCategory: map (required, immutable, size <= 20)
+//   - completedStages: list (required, immutable, size <= 10)
+//   - mappedAssetCount: int (required, immutable, 0..50)
+//   - handoffPlanSummary: string (required, immutable, 0..2000 chars)
+//   - evidenceHighlights: list (required, immutable, size <= 20)
+//   - signedName: string (required, '' on create, 1..120 chars on sign-off)
+//   - endorsementNote: string (required, '' on create, 0..600 chars on sign-off)
+//   - verifiedAt: timestamp | null (required, null on create, timestamp on sign-off)
+//   - createdAt: timestamp (required, immutable)
+//   - expiresAt: timestamp (required, immutable, > createdAt)
 //
 // ===============================================================
 
@@ -177,7 +218,17 @@ service cloud.firestore {
           'status',
           'issueAreas',
           'milestones',
+          'mappedAssets',
           'conceptResponses',
+          'stewardName',
+          'stewardRole',
+          'stewardOrg',
+          'stewardEmail',
+          'handoffPlan',
+          'handoffCompleted',
+          'advisorName',
+          'advisorRole',
+          'advisorEmail',
           'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -203,8 +254,19 @@ service cloud.firestore {
           (data.issueAreas is list && data.issueAreas.size() <= 15)) &&
         (!('milestones' in data) ||
           (data.milestones is list && data.milestones.size() <= 30)) &&
+        (!('mappedAssets' in data) ||
+          (data.mappedAssets is list && data.mappedAssets.size() <= 50)) &&
         (!('conceptResponses' in data) ||
           (data.conceptResponses is map && data.conceptResponses.size() <= 10)) &&
+        isOptionalString(data, 'stewardName', 120) &&
+        isOptionalString(data, 'stewardRole', 120) &&
+        isOptionalString(data, 'stewardOrg', 160) &&
+        isOptionalString(data, 'stewardEmail', 200) &&
+        isOptionalString(data, 'handoffPlan', 2000) &&
+        (!('handoffCompleted' in data) || data.handoffCompleted is bool) &&
+        isOptionalString(data, 'advisorName', 120) &&
+        isOptionalString(data, 'advisorRole', 120) &&
+        isOptionalString(data, 'advisorEmail', 200) &&
         data.updatedAt is timestamp;
     }
 
@@ -218,8 +280,10 @@ service cloud.firestore {
           'category',
           'milestoneId',
           'milestoneDelta',
+          'listeningPartner',
           'stakeholderInsight',
           'impactReflection',
+          'evidenceNote',
           'nextStep',
           'attachments',
           'createdAt'
@@ -246,8 +310,10 @@ service cloud.firestore {
           (data.milestoneDelta is int &&
             data.milestoneDelta >= 0 &&
             data.milestoneDelta <= 1000)) &&
+        isOptionalString(data, 'listeningPartner', 160) &&
         isOptionalString(data, 'stakeholderInsight', 2000) &&
         isOptionalString(data, 'impactReflection', 2000) &&
+        isOptionalString(data, 'evidenceNote', 1000) &&
         isOptionalString(data, 'nextStep', 500) &&
         (!('attachments' in data) ||
           (data.attachments is list && data.attachments.size() <= 10)) &&
@@ -275,12 +341,117 @@ service cloud.firestore {
         ]) &&
         isValidString(data.userId, 1, 128) &&
         isValidString(data.projectId, 0, 120) &&
-        data.type in ['resume_bullets', 'college_essay', 'project_summary'] &&
+        data.type in ['resume_bullets', 'college_essay', 'project_summary', 'steward_handoff'] &&
         isValidString(data.title, 1, 160) &&
         isOptionalString(data, 'commonAppSummary', 300) &&
         isValidString(data.content, 0, 20000) &&
         data.updatedAt is timestamp &&
         (!('isAiAssisted' in data) || data.isAiAssisted is bool);
+    }
+
+    function isValidVerificationCreate(data) {
+      return hasOnlyAllowedFields([
+          'id',
+          'userId',
+          'projectId',
+          'verifierRoleType',
+          'verifierName',
+          'verifierTitle',
+          'verifierOrg',
+          'verifierEmail',
+          'status',
+          'studentName',
+          'serviceTrack',
+          'projectTitle',
+          'partnerOrg',
+          'dateRange',
+          'snapshotTotalHours',
+          'hoursByCategory',
+          'completedStages',
+          'mappedAssetCount',
+          'handoffPlanSummary',
+          'evidenceHighlights',
+          'signedName',
+          'endorsementNote',
+          'verifiedAt',
+          'createdAt',
+          'expiresAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'userId',
+          'projectId',
+          'verifierRoleType',
+          'verifierName',
+          'verifierTitle',
+          'verifierOrg',
+          'verifierEmail',
+          'status',
+          'studentName',
+          'serviceTrack',
+          'projectTitle',
+          'partnerOrg',
+          'dateRange',
+          'snapshotTotalHours',
+          'hoursByCategory',
+          'completedStages',
+          'mappedAssetCount',
+          'handoffPlanSummary',
+          'evidenceHighlights',
+          'signedName',
+          'endorsementNote',
+          'verifiedAt',
+          'createdAt',
+          'expiresAt'
+        ]) &&
+        isValidString(data.id, 24, 64) &&
+        isValidString(data.userId, 1, 128) &&
+        isValidString(data.projectId, 1, 120) &&
+        data.verifierRoleType in ['steward', 'advisor'] &&
+        isValidString(data.verifierName, 1, 120) &&
+        isValidString(data.verifierTitle, 0, 120) &&
+        isValidString(data.verifierOrg, 0, 160) &&
+        isValidString(data.verifierEmail, 0, 200) &&
+        data.status == 'pending' &&
+        isValidString(data.studentName, 1, 160) &&
+        isValidString(data.serviceTrack, 0, 80) &&
+        isValidString(data.projectTitle, 1, 160) &&
+        isValidString(data.partnerOrg, 0, 160) &&
+        isValidString(data.dateRange, 0, 120) &&
+        data.snapshotTotalHours is number &&
+        data.snapshotTotalHours >= 0 &&
+        data.snapshotTotalHours <= 5000 &&
+        data.hoursByCategory is map &&
+        data.hoursByCategory.size() <= 20 &&
+        data.completedStages is list &&
+        data.completedStages.size() <= 10 &&
+        data.mappedAssetCount is int &&
+        data.mappedAssetCount >= 0 &&
+        data.mappedAssetCount <= 50 &&
+        isValidString(data.handoffPlanSummary, 0, 2000) &&
+        data.evidenceHighlights is list &&
+        data.evidenceHighlights.size() <= 20 &&
+        data.signedName == '' &&
+        data.endorsementNote == '' &&
+        data.verifiedAt == null &&
+        data.createdAt is timestamp &&
+        data.expiresAt is timestamp &&
+        data.expiresAt > data.createdAt;
+    }
+
+    function isValidVerificationSignOff() {
+      return resource.data.status == 'pending' &&
+        request.time < resource.data.expiresAt &&
+        request.resource.data.status == 'verified' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'signedName',
+          'endorsementNote',
+          'verifiedAt'
+        ]) &&
+        isValidString(request.resource.data.signedName, 1, 120) &&
+        isValidString(request.resource.data.endorsementNote, 0, 600) &&
+        request.resource.data.verifiedAt is timestamp;
     }
 
     // ===============================================================
@@ -315,7 +486,7 @@ service cloud.firestore {
         isValidCheckIn(request.resource.data);
     }
 
-    // Generated Career & College Artifacts (resume bullets, Common App/essays, portfolio summaries).
+    // Generated Career & College Artifacts (resume bullets, Common App/essays, portfolio summaries, steward handoff).
     match /artifacts/{artifactId} {
       allow read, delete: if isDocOwner();
       allow create: if isIncomingOwner() && isValidArtifact(request.resource.data);
@@ -323,6 +494,19 @@ service cloud.firestore {
         isIncomingOwner() &&
         userIdNotModified() &&
         isValidArtifact(request.resource.data);
+    }
+
+    // External Steward & Advisor Verification Tokens (public single-doc get by tokenId, owner-only list/create/delete, single-use sign-off).
+    match /verifications/{tokenId} {
+      allow get: if true;
+      allow list: if isDocOwner();
+      allow delete: if isDocOwner();
+      allow create: if isIncomingOwner() &&
+        tokenId.size() >= 24 &&
+        tokenId.size() <= 64 &&
+        request.resource.data.id == tokenId &&
+        isValidVerificationCreate(request.resource.data);
+      allow update: if isValidVerificationSignOff();
     }
 
     // Explicit default-deny catch-all for all other paths.
