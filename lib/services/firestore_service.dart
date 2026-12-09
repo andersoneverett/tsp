@@ -11,10 +11,23 @@ class FirestoreService {
   FirebaseFirestore? get _db =>
       isFirebaseReady ? FirebaseFirestore.instance : null;
 
-  Future<UserProfile?> fetchUserProfile(String uid) async {
+  /// Explicitly configures Firestore local offline persistence.
+  /// Defaults to `false` so shared school/library Chromebooks do not retain
+  /// cached student reflections after signing out.
+  void configureOfflinePersistence(bool enabled) {
+    final db = _db;
+    if (db == null) return;
+    try {
+      db.settings = Settings(persistenceEnabled: enabled);
+    } catch (_) {
+      // Ignore if Firestore settings are already locked for this session.
+    }
+  }
+
+  Future<UserProfile?> fetchUserProfile(String userId) async {
     final db = _db;
     if (db == null) return null;
-    final doc = await db.collection('users').doc(uid).get();
+    final doc = await db.collection('users').doc(userId).get();
     if (!doc.exists) return null;
     return UserProfile.fromFirestore(doc);
   }
@@ -28,114 +41,68 @@ class FirestoreService {
         .set(profile.toFirestore(), SetOptions(merge: true));
   }
 
-  Future<List<Placement>> fetchPlacements({
-    required String userId,
-    required UserRole role,
-  }) async {
-    final db = _db;
-    if (db == null) return [];
-    final collection = db.collection('placements');
-    final QuerySnapshot<Map<String, dynamic>> snap;
-    if (role == UserRole.supervisor) {
-      snap = await collection.where('supervisorId', isEqualTo: userId).get();
-    } else if (role == UserRole.admin) {
-      snap = await collection.get();
-    } else {
-      snap = await collection.where('memberId', isEqualTo: userId).get();
-    }
-    return snap.docs.map(Placement.fromFirestore).toList();
-  }
-
-  Future<List<TimeLogPeriod>> fetchTimeLogs({
-    required String userId,
-    required UserRole role,
-  }) async {
-    final db = _db;
-    if (db == null) return [];
-    final collection = db.collection('time_logs');
-    final QuerySnapshot<Map<String, dynamic>> snap;
-    if (role == UserRole.supervisor) {
-      snap = await collection.where('supervisorId', isEqualTo: userId).get();
-    } else if (role == UserRole.admin) {
-      snap = await collection.get();
-    } else {
-      snap = await collection.where('memberId', isEqualTo: userId).get();
-    }
-    return snap.docs.map(TimeLogPeriod.fromFirestore).toList();
-  }
-
-  Future<void> saveTimeLogPeriod(TimeLogPeriod period) async {
-    final db = _db;
-    if (db == null) return;
-    await db
-        .collection('time_logs')
-        .doc(period.id)
-        .set(period.toFirestore(), SetOptions(merge: true));
-  }
-
-  Future<List<MonthlyReflection>> fetchReflections({
-    required String userId,
-    required UserRole role,
-  }) async {
-    final db = _db;
-    if (db == null) return [];
-    final collection = db.collection('reflections');
-    final QuerySnapshot<Map<String, dynamic>> snap;
-    if (role == UserRole.supervisor) {
-      snap = await collection.where('supervisorId', isEqualTo: userId).get();
-    } else if (role == UserRole.admin) {
-      snap = await collection.get();
-    } else {
-      snap = await collection.where('memberId', isEqualTo: userId).get();
-    }
-    return snap.docs.map(MonthlyReflection.fromFirestore).toList();
-  }
-
-  Future<void> saveReflection(MonthlyReflection reflection) async {
-    final db = _db;
-    if (db == null) return;
-    await db
-        .collection('reflections')
-        .doc(reflection.id)
-        .set(reflection.toFirestore(), SetOptions(merge: true));
-  }
-
-  Future<List<LearningModule>> fetchLearningModules() async {
-    final db = _db;
-    if (db == null) return [];
-    final snap = await db.collection('learning_modules').get();
-    return snap.docs.map(LearningModule.fromFirestore).toList();
-  }
-
-  Future<void> saveLearningProgress(
-    String userId,
-    LearningModule module,
-  ) async {
-    final db = _db;
-    if (db == null) return;
-    await db
-        .collection('users')
-        .doc(userId)
-        .collection('learning_progress')
-        .doc(module.id)
-        .set({
-      'moduleId': module.id,
-      'status': module.status,
-      'progressPercent': module.progressPercent,
-      'hoursSyncedToTimeLog': module.hoursSyncedToTimeLog,
-      'completedLessonIds':
-          module.lessons.where((l) => l.completed).map((l) => l.id).toList(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-  }
-
-  Future<List<CohortAnnouncement>> fetchAnnouncements() async {
+  Future<List<ServiceProject>> fetchProjects(String userId) async {
     final db = _db;
     if (db == null) return [];
     final snap = await db
-        .collection('announcements')
-        .orderBy('publishedAt', descending: true)
+        .collection('projects')
+        .where('userId', isEqualTo: userId)
         .get();
-    return snap.docs.map(CohortAnnouncement.fromFirestore).toList();
+    return snap.docs.map(ServiceProject.fromFirestore).toList();
+  }
+
+  Future<void> saveProject(ServiceProject project) async {
+    final db = _db;
+    if (db == null) return;
+    await db
+        .collection('projects')
+        .doc(project.id)
+        .set(project.toFirestore(), SetOptions(merge: true));
+  }
+
+  Future<List<MilestoneCheckIn>> fetchCheckIns(String userId) async {
+    final db = _db;
+    if (db == null) return [];
+    final snap = await db
+        .collection('checkins')
+        .where('userId', isEqualTo: userId)
+        .get();
+    final list = snap.docs.map(MilestoneCheckIn.fromFirestore).toList();
+    list.sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  Future<void> saveCheckIn(MilestoneCheckIn checkIn) async {
+    final db = _db;
+    if (db == null) return;
+    await db
+        .collection('checkins')
+        .doc(checkIn.id)
+        .set(checkIn.toFirestore(), SetOptions(merge: true));
+  }
+
+  Future<void> deleteCheckIn(String checkInId) async {
+    final db = _db;
+    if (db == null) return;
+    await db.collection('checkins').doc(checkInId).delete();
+  }
+
+  Future<List<CareerArtifactDraft>> fetchArtifacts(String userId) async {
+    final db = _db;
+    if (db == null) return [];
+    final snap = await db
+        .collection('artifacts')
+        .where('userId', isEqualTo: userId)
+        .get();
+    return snap.docs.map(CareerArtifactDraft.fromFirestore).toList();
+  }
+
+  Future<void> saveArtifact(CareerArtifactDraft artifact) async {
+    final db = _db;
+    if (db == null) return;
+    await db
+        .collection('artifacts')
+        .doc(artifact.id)
+        .set(artifact.toFirestore(), SetOptions(merge: true));
   }
 }

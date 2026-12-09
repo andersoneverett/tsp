@@ -1,11 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/copilot/copilot_drawer.dart';
 import '../../features/home/profile_security_drawer.dart';
-import '../../models/models.dart';
+import '../../services/seed_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/external_links.dart';
 
 class AdaptiveScaffold extends StatelessWidget {
   const AdaptiveScaffold({
@@ -20,26 +21,23 @@ class AdaptiveScaffold extends StatelessWidget {
   static const double desktopBreakpoint = 840;
 
   int _selectedIndex() {
-    if (currentLocation.startsWith('/placements')) return 1;
-    if (currentLocation.startsWith('/timelogs')) return 2;
-    if (currentLocation.startsWith('/reflections')) return 3;
-    if (currentLocation.startsWith('/learning')) return 4;
+    if (currentLocation.startsWith('/projects')) return 1;
+    if (currentLocation.startsWith('/checkins')) return 2;
+    if (currentLocation.startsWith('/artifacts')) return 3;
     return 0;
   }
 
   String _pageTitle(int index) {
     switch (index) {
       case 1:
-        return 'Placements & Positions';
+        return 'Scope & Ideate';
       case 2:
-        return 'Time & Activity Logger';
+        return 'Milestone Check-Ins';
       case 3:
-        return 'Monthly Reflections (MSR)';
-      case 4:
-        return 'E-Learning Hub';
+        return 'Career & College Artifacts';
       case 0:
       default:
-        return 'TSP Home Hub';
+        return 'TSP Youth Workspace';
     }
   }
 
@@ -48,13 +46,11 @@ class AdaptiveScaffold extends StatelessWidget {
       case 0:
         context.go('/home');
       case 1:
-        context.go('/placements');
+        context.go('/projects');
       case 2:
-        context.go('/timelogs');
+        context.go('/checkins');
       case 3:
-        context.go('/reflections');
-      case 4:
-        context.go('/learning');
+        context.go('/artifacts');
     }
   }
 
@@ -67,7 +63,7 @@ class AdaptiveScaffold extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= desktopBreakpoint;
-        final isCompactHeader = constraints.maxWidth < 680;
+        final isCompactHeader = constraints.maxWidth < 720;
 
         return Stack(
           children: [
@@ -78,22 +74,24 @@ class AdaptiveScaffold extends StatelessWidget {
                 title: Row(
                   children: [
                     Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.secondary],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
                       ),
-                      child: const Center(
-                        child: Text(
-                          'T',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
-                          ),
+                      decoration: BoxDecoration(
+                        color: AppColors.brandBlue,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(
+                          color: AppColors.lightText,
+                          width: 2,
+                        ),
+                      ),
+                      child: const Text(
+                        'tsp',
+                        style: TextStyle(
+                          color: AppColors.lightText,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
                         ),
                       ),
                     ),
@@ -107,24 +105,51 @@ class AdaptiveScaffold extends StatelessWidget {
                     ),
                     if (state.isDemoMode && !isCompactHeader) ...[
                       const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.tertiary.withAlpha(26),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: AppColors.tertiary.withAlpha(80),
+                      PopupMenuButton<DemoPersona>(
+                        tooltip: 'Switch Demo Persona',
+                        onSelected: state.switchDemoPersona,
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(
+                            value: DemoPersona.highSchool,
+                            child: Text('17yo High School Service-Learning'),
                           ),
-                        ),
-                        child: const Text(
-                          'DEMO MODE',
-                          style: TextStyle(
-                            color: AppColors.tertiary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                          PopupMenuItem(
+                            value: DemoPersona.bridgeYear,
+                            child: Text('19yo Bridge / Gap Year'),
+                          ),
+                        ],
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.tertiary.withAlpha(26),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: AppColors.tertiary.withAlpha(80),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                state.demoPersona == DemoPersona.highSchool
+                                    ? 'DEMO: 17yo HS'
+                                    : 'DEMO: 19yo Bridge',
+                                style: const TextStyle(
+                                  color: AppColors.tertiary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              const Icon(
+                                Icons.arrow_drop_down,
+                                size: 16,
+                                color: AppColors.tertiary,
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -133,65 +158,11 @@ class AdaptiveScaffold extends StatelessWidget {
                 ),
                 actions: [
                   if (!isCompactHeader)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: SegmentedButton<UserRole>(
-                        showSelectedIcon: false,
-                        style: const ButtonStyle(
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        segments: const [
-                          ButtonSegment(
-                            value: UserRole.member,
-                            icon: Icon(Icons.person_outline, size: 16),
-                            label: Text('Member'),
-                          ),
-                          ButtonSegment(
-                            value: UserRole.supervisor,
-                            icon: Icon(Icons.supervisor_account_outlined, size: 16),
-                            label: Text('Supervisor'),
-                          ),
-                        ],
-                        selected: {state.activeRole},
-                        onSelectionChanged: (values) {
-                          if (values.isNotEmpty) {
-                            state.switchRole(values.first);
-                          }
-                        },
-                      ),
-                    )
-                  else
-                    PopupMenuButton<UserRole>(
-                      tooltip: 'Switch Role View',
-                      onSelected: state.switchRole,
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: UserRole.member,
-                          child: Text('Member View (16–24)'),
-                        ),
-                        PopupMenuItem(
-                          value: UserRole.supervisor,
-                          child: Text('Supervisor View'),
-                        ),
-                      ],
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Chip(
-                          visualDensity: VisualDensity.compact,
-                          avatar: Icon(
-                            state.isSupervisorView
-                                ? Icons.supervisor_account_outlined
-                                : Icons.person_outline,
-                            size: 16,
-                          ),
-                          label: Text(
-                            state.isSupervisorView ? 'Sup' : 'Member',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ),
+                    TextButton.icon(
+                      onPressed: () => TspUrls.openExternal(TspUrls.home),
+                      icon: const Icon(Icons.open_in_new, size: 15),
+                      label: const Text('teenserviceproject.org'),
                     ),
-                  const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Toggle Light/Dark Theme',
                     onPressed: state.toggleThemeMode,
@@ -208,7 +179,7 @@ class AdaptiveScaffold extends StatelessWidget {
                         onPressed: state.toggleCopilot,
                         icon: const Icon(Icons.auto_awesome, size: 18),
                         label: Text(
-                          state.isCopilotOpen ? 'Hide Copilot' : 'AI Copilot',
+                          state.isCopilotOpen ? 'Hide Generator' : 'AI Generator',
                         ),
                       ),
                     ),
@@ -219,13 +190,12 @@ class AdaptiveScaffold extends StatelessWidget {
                       onTap: () => ProfileSecurityDrawer.show(context),
                       child: CircleAvatar(
                         radius: 17,
-                        backgroundColor:
-                            theme.colorScheme.primary.withAlpha(30),
+                        backgroundColor: AppColors.brandBlue.withAlpha(46),
                         child: Text(
                           state.currentUser.initials,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             color: theme.colorScheme.primary,
                           ),
                         ),
@@ -252,7 +222,7 @@ class AdaptiveScaffold extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: IconButton(
-                              tooltip: 'Profile & Security Settings',
+                              tooltip: 'Profile, Track & Chromebook Privacy',
                               onPressed: () =>
                                   ProfileSecurityDrawer.show(context),
                               icon: const Icon(Icons.manage_accounts_outlined),
@@ -267,24 +237,19 @@ class AdaptiveScaffold extends StatelessWidget {
                           label: Text('Home'),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.work_outline),
-                          selectedIcon: Icon(Icons.work_rounded),
-                          label: Text('Placements'),
+                          icon: Icon(Icons.lightbulb_outline),
+                          selectedIcon: Icon(Icons.lightbulb_rounded),
+                          label: Text('Scope'),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.schedule_outlined),
-                          selectedIcon: Icon(Icons.schedule_rounded),
-                          label: Text('Time Logs'),
+                          icon: Icon(Icons.fact_check_outlined),
+                          selectedIcon: Icon(Icons.fact_check_rounded),
+                          label: Text('Check-Ins'),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.menu_book_outlined),
-                          selectedIcon: Icon(Icons.menu_book_rounded),
-                          label: Text('Journal'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.school_outlined),
-                          selectedIcon: Icon(Icons.school_rounded),
-                          label: Text('Learn'),
+                          icon: Icon(Icons.description_outlined),
+                          selectedIcon: Icon(Icons.description_rounded),
+                          label: Text('Artifacts'),
                         ),
                       ],
                     ),
@@ -310,24 +275,19 @@ class AdaptiveScaffold extends StatelessWidget {
                           label: 'Home',
                         ),
                         NavigationDestination(
-                          icon: Icon(Icons.work_outline),
-                          selectedIcon: Icon(Icons.work_rounded),
-                          label: 'Sites',
+                          icon: Icon(Icons.lightbulb_outline),
+                          selectedIcon: Icon(Icons.lightbulb_rounded),
+                          label: 'Scope',
                         ),
                         NavigationDestination(
-                          icon: Icon(Icons.schedule_outlined),
-                          selectedIcon: Icon(Icons.schedule_rounded),
-                          label: 'Logs',
+                          icon: Icon(Icons.fact_check_outlined),
+                          selectedIcon: Icon(Icons.fact_check_rounded),
+                          label: 'Check-Ins',
                         ),
                         NavigationDestination(
-                          icon: Icon(Icons.menu_book_outlined),
-                          selectedIcon: Icon(Icons.menu_book_rounded),
-                          label: 'Journal',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.school_outlined),
-                          selectedIcon: Icon(Icons.school_rounded),
-                          label: 'Learn',
+                          icon: Icon(Icons.description_outlined),
+                          selectedIcon: Icon(Icons.description_rounded),
+                          label: 'Artifacts',
                         ),
                       ],
                     ),
@@ -336,7 +296,7 @@ class AdaptiveScaffold extends StatelessWidget {
                   : FloatingActionButton.extended(
                       onPressed: state.toggleCopilot,
                       icon: const Icon(Icons.auto_awesome),
-                      label: const Text('Copilot'),
+                      label: const Text('AI Drafts'),
                     ),
             ),
             if (!isWide && state.isCopilotOpen)

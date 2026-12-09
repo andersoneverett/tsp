@@ -10,7 +10,7 @@ class StorageService {
   bool get isFirebaseReady =>
       DefaultFirebaseOptions.isConfigured && Firebase.apps.isNotEmpty;
 
-  Future<SnapshotAttachment> uploadSnapshotMedia({
+  Future<CheckInAttachment> uploadCheckInMedia({
     required String userId,
     required String fileName,
     required Uint8List bytes,
@@ -21,8 +21,7 @@ class StorageService {
     final id = 'att-${now.millisecondsSinceEpoch}';
 
     if (!isFirebaseReady) {
-      // Demo Mode simulated upload
-      return SnapshotAttachment(
+      return CheckInAttachment(
         id: id,
         fileName: safeName,
         downloadUrl: 'demo://snapshots/$userId/$safeName',
@@ -38,7 +37,7 @@ class StorageService {
       SettableMetadata(contentType: contentType),
     );
     final url = await ref.getDownloadURL();
-    return SnapshotAttachment(
+    return CheckInAttachment(
       id: id,
       fileName: safeName,
       downloadUrl: url,

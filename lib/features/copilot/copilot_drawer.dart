@@ -1,10 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tsp_card.dart';
-import '../../models/models.dart';
 import '../../services/ai_copilot_service.dart';
 
 class CopilotPanel extends StatefulWidget {
@@ -55,19 +54,13 @@ class _CopilotPanelState extends State<CopilotPanel> {
     final state = AppStateScope.of(context);
     final theme = Theme.of(context);
 
-    final quickPrompts = state.activeRole == UserRole.supervisor
-        ? const [
-            'Generate a 30-second Supervisor review brief',
-            'Summarize pending monthly time log hours',
-            'Draft encouraging approval feedback for March MSR',
-          ]
-        : const [
-            'Turn my rough notes into an MSR reflection draft',
-            'Draft a Snapshot of Success from my recent logs',
-            'Break Objective 1 into weekly action steps',
-            'Summarize my monthly time log hours',
-            'How can I apply Civic Leadership at my partner org?',
-          ];
+    const quickPrompts = [
+      'Generate action-verb resume bullets from my logs',
+      'Draft Common App 150-char summary + essay',
+      'Build my Verified Civic Portfolio summary',
+      'Apply Asset Mapping to my project',
+      '4 Stakeholder Listening questions for this week',
+    ];
 
     return Container(
       decoration: BoxDecoration(
@@ -100,7 +93,7 @@ class _CopilotPanelState extends State<CopilotPanel> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'TSP AI Copilot',
+                        'AI Artifact Generator',
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(
@@ -118,7 +111,7 @@ class _CopilotPanelState extends State<CopilotPanel> {
                   icon: const Icon(Icons.refresh, size: 20),
                 ),
                 IconButton(
-                  tooltip: 'Close Copilot',
+                  tooltip: 'Close Generator',
                   onPressed: widget.onClose,
                   icon: const Icon(Icons.close, size: 20),
                 ),
@@ -144,7 +137,7 @@ class _CopilotPanelState extends State<CopilotPanel> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Guardrail: Outputs are editable drafts. Hours, counts & credentials are never fabricated.',
+                    'Synthesizes only your logged project scope, Concept Cards & check-ins. Always verify counts before submitting.',
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
                   ),
                 ),
@@ -200,7 +193,7 @@ class _CopilotPanelState extends State<CopilotPanel> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           SizedBox(width: 10),
-                          Text('Drafting with Gemini...'),
+                          Text('Synthesizing draft with Gemini...'),
                         ],
                       ),
                     ),
@@ -224,7 +217,7 @@ class _CopilotPanelState extends State<CopilotPanel> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(state),
                     decoration: const InputDecoration(
-                      hintText: 'Paste rough notes or ask Copilot...',
+                      hintText: 'Ask for resume polish, essay hook, or coaching...',
                     ),
                   ),
                 ),

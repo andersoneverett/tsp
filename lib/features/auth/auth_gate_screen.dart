@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/external_links.dart';
 import '../../core/widgets/tsp_card.dart';
-import '../../models/models.dart';
+import '../../services/seed_data.dart';
 
 class AuthGateScreen extends StatefulWidget {
   const AuthGateScreen({super.key});
@@ -47,7 +48,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
             ? 'TSP'
             : _firstNameCtrl.text.trim(),
         lastName: _lastNameCtrl.text.trim().isEmpty
-            ? 'Member'
+            ? 'Participant'
             : _lastNameCtrl.text.trim(),
         email: email,
         password: password,
@@ -79,33 +80,32 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
                   final demoHeroCard = TspCard(
                     padding: const EdgeInsets.all(28),
-                    color: AppColors.primary.withAlpha(14),
-                    borderColor: AppColors.primary.withAlpha(65),
+                    color: AppColors.brandBlue.withAlpha(24),
+                    borderColor: AppColors.brandBlue.withAlpha(110),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    AppColors.primary,
-                                    AppColors.secondary,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(14),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
                               ),
-                              child: const Center(
-                                child: Text(
-                                  'TSP',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15,
-                                  ),
+                              decoration: BoxDecoration(
+                                color: AppColors.brandBlue,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: AppColors.lightText,
+                                  width: 2.5,
+                                ),
+                              ),
+                              child: const Text(
+                                'tsp',
+                                style: TextStyle(
+                                  color: AppColors.lightText,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 18,
                                 ),
                               ),
                             ),
@@ -120,11 +120,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: const Text(
-                                'AGES 16–24 & MENTORS',
+                                'YOUTH AGES 16–24',
                                 style: TextStyle(
                                   color: AppColors.secondary,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -138,10 +138,10 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Track placements, log hours cleanly, complete guided monthly reflections, build career skills, and brainstorm with Gemini—built for young leaders and supervisors.',
+                          'Turn your service-learning, bridge year, or paid service year into verified outcomes: Scope & Ideate → Milestone Check-Ins → Resume & College Artifacts.',
                           style: theme.textTheme.bodyLarge,
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 22),
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -169,20 +169,22 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Test every module immediately with pre-populated sample data—no Firebase API keys required yet. Switch between Member and Supervisor anytime.',
+                                'Explore two realistic youth tracks immediately with pre-populated Concept Cards, check-ins, and AI-ready career artifacts:',
                                 style: theme.textTheme.bodySmall,
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 14),
                               SizedBox(
                                 width: double.infinity,
                                 child: FilledButton.icon(
                                   onPressed: () {
-                                    state.enterDemoMode(role: UserRole.member);
+                                    state.enterDemoMode(
+                                      persona: DemoPersona.highSchool,
+                                    );
                                     context.go('/home');
                                   },
-                                  icon: const Icon(Icons.rocket_launch_outlined),
+                                  icon: const Icon(Icons.school_outlined),
                                   label: const Text(
-                                    'Launch Demo as Youth Member (16–24)',
+                                    'Demo: 17yo High School Service-Learning',
                                   ),
                                 ),
                               ),
@@ -192,15 +194,13 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                 child: OutlinedButton.icon(
                                   onPressed: () {
                                     state.enterDemoMode(
-                                      role: UserRole.supervisor,
+                                      persona: DemoPersona.bridgeYear,
                                     );
                                     context.go('/home');
                                   },
-                                  icon: const Icon(
-                                    Icons.supervisor_account_outlined,
-                                  ),
+                                  icon: const Icon(Icons.explore_outlined),
                                   label: const Text(
-                                    'Launch Demo as Supervisor / Mentor',
+                                    'Demo: 19yo Bridge / Gap Year',
                                   ),
                                 ),
                               ),
@@ -212,11 +212,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _FeatureTag('Time Logs'),
-                            _FeatureTag('Monthly MSRs'),
-                            _FeatureTag('Pathways Tracker'),
-                            _FeatureTag('E-Learning'),
-                            _FeatureTag('Gemini AI Copilot'),
+                            _FeatureTag('Asset Mapping'),
+                            _FeatureTag('Design Thinking'),
+                            _FeatureTag('Stakeholder Listening'),
+                            _FeatureTag('Impact Reflection'),
+                            _FeatureTag('Common App & Resume'),
                           ],
                         ),
                       ],
@@ -233,8 +233,8 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                             Expanded(
                               child: Text(
                                 _isRegisterMode
-                                    ? 'Create TSP Account'
-                                    : 'Firebase Sign In',
+                                    ? 'Create Youth Account'
+                                    : 'Sign In to tsp_platform',
                                 style: theme.textTheme.titleLarge,
                               ),
                             ),
@@ -277,19 +277,67 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                               Expanded(
                                 child: Text(
                                   state.isFirebaseConfigured
-                                      ? 'Live Firebase project connected.'
-                                      : 'Placeholder firebase_options.dart active. Run `flutterfire configure` for live sign-in.',
+                                      ? 'Live Firebase Auth ready.'
+                                      : 'Placeholder firebase_options.dart active—use Demo Mode or run `flutterfire configure`.',
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
+
+                        // Shared-device Chromebook persistence safeguard
+                        TspCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          color: AppColors.warning.withAlpha(22),
+                          borderColor: AppColors.warning.withAlpha(80),
+                          borderRadius: 12,
+                          child: SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            title: const Text(
+                              'Remember reflections offline on this device',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'Shared-device warning: Leave OFF on school or library Chromebooks so private reflections are not cached locally.',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
+                            value: state.offlinePersistenceEnabled,
+                            onChanged: state.setOfflinePersistence,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Google Sign-In
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: state.isAuthLoading
+                                ? null
+                                : () async {
+                                    final ok = await state.signInWithGoogle();
+                                    if (ok && context.mounted) {
+                                      context.go('/home');
+                                    }
+                                  },
+                            icon: const Icon(Icons.login_rounded, size: 18),
+                            label: const Text('Continue with Google'),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+
                         SegmentedButton<bool>(
                           showSelectedIcon: false,
                           segments: const [
-                            ButtonSegment(value: false, label: Text('Sign In')),
+                            ButtonSegment(value: false, label: Text('Email Sign In')),
                             ButtonSegment(
                               value: true,
                               label: Text('Create Account'),
@@ -300,7 +348,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                             setState(() => _isRegisterMode = v.first);
                           },
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                         if (_isRegisterMode) ...[
                           Row(
                             children: [
@@ -364,7 +412,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 16),
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton(
@@ -382,10 +430,32 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                                   )
                                 : Text(
                                     _isRegisterMode
-                                        ? 'Create Account with Firebase'
+                                        ? 'Create Account with Email'
                                         : 'Sign In with Email',
                                   ),
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            TextButton(
+                              onPressed: () =>
+                                  TspUrls.openExternal(TspUrls.privacy),
+                              child: const Text('Privacy Policy'),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  TspUrls.openExternal(TspUrls.terms),
+                              child: const Text('Terms of Use'),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  TspUrls.openExternal(TspUrls.home),
+                              child: const Text('teenserviceproject.org'),
+                            ),
+                          ],
                         ),
                       ],
                     ),

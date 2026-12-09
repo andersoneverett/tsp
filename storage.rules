@@ -6,15 +6,9 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    function isSupervisor() {
-      return isSignedIn() &&
-        ('role' in request.auth.token) &&
-        request.auth.token.role in ['supervisor', 'admin'];
-    }
-
-    // Snapshots of Success media attachments uploaded by members.
+    // Snapshots of Success media attachments owned by individual youth users.
     match /snapshots/{uid}/{allPaths=**} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || isSupervisor());
+      allow read: if isSignedIn() && request.auth.uid == uid;
       allow write: if isSignedIn() &&
         request.auth.uid == uid &&
         request.resource.size < 10 * 1024 * 1024 &&
@@ -22,14 +16,6 @@ service firebase.storage {
           request.resource.contentType.matches('image/.*') ||
           request.resource.contentType == 'application/pdf'
         );
-    }
-
-    // E-Learning media and portfolio assets.
-    match /learning_assets/{allPaths=**} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn() &&
-        ('role' in request.auth.token) &&
-        request.auth.token.role == 'admin';
     }
   }
 }

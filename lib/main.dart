@@ -1,6 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
 import 'core/state/app_state.dart';
@@ -14,6 +15,11 @@ Future<void> main() async {
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
+      );
+      // Shared-device safeguard: keep Firestore web offline caching OFF by default
+      // until a student explicitly opts in on a personal device.
+      FirebaseFirestore.instance.settings = const Settings(
+        persistenceEnabled: false,
       );
     } catch (_) {
       // Allow Demo Mode to run cleanly even if Firebase init fails.

@@ -1,14 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../features/artifacts/artifacts_screen.dart';
 import '../../features/auth/auth_gate_screen.dart';
+import '../../features/checkins/checkins_screen.dart';
 import '../../features/home/home_screen.dart';
-import '../../features/learning/learning_hub_screen.dart';
-import '../../features/learning/lesson_viewer_screen.dart';
-import '../../features/placements/placement_detail_screen.dart';
-import '../../features/placements/placements_screen.dart';
-import '../../features/reflections/reflections_screen.dart';
-import '../../features/timelogs/timelogs_screen.dart';
+import '../../features/projects/project_detail_screen.dart';
+import '../../features/projects/projects_screen.dart';
 import '../state/app_state.dart';
 import '../widgets/adaptive_scaffold.dart';
 
@@ -44,38 +42,25 @@ GoRouter createAppRouter(AppState appState) {
             builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
-            path: '/placements',
-            builder: (context, state) => const PlacementsScreen(),
+            path: '/projects',
+            builder: (context, state) => const ProjectsScreen(),
             routes: [
               GoRoute(
                 path: ':id',
                 builder: (context, state) {
                   final id = state.pathParameters['id'] ?? '';
-                  return PlacementDetailScreen(placementId: id);
+                  return ProjectDetailScreen(projectId: id);
                 },
               ),
             ],
           ),
           GoRoute(
-            path: '/timelogs',
-            builder: (context, state) => const TimeLogsScreen(),
+            path: '/checkins',
+            builder: (context, state) => const CheckInsScreen(),
           ),
           GoRoute(
-            path: '/reflections',
-            builder: (context, state) => const ReflectionsScreen(),
-          ),
-          GoRoute(
-            path: '/learning',
-            builder: (context, state) => const LearningHubScreen(),
-            routes: [
-              GoRoute(
-                path: ':id',
-                builder: (context, state) {
-                  final id = state.pathParameters['id'] ?? '';
-                  return LessonViewerScreen(moduleId: id);
-                },
-              ),
-            ],
+            path: '/artifacts',
+            builder: (context, state) => const ArtifactsScreen(),
           ),
         ],
       ),

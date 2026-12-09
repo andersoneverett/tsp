@@ -1,5 +1,6 @@
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:intl/intl.dart';
 
 import '../firebase_options.dart';
 import '../models/models.dart';
@@ -32,240 +33,341 @@ class AiCopilotService {
       model: modelName,
       generationConfig: GenerationConfig(
         temperature: 0.7,
-        maxOutputTokens: 900,
+        maxOutputTokens: 1000,
       ),
       systemInstruction: Content.system(
-        'You are the Teen Service Project (TSP) AI Reflection & Planning Copilot '
-        'supporting youth participants (ages 16-24) and their supervisors. '
-        'Be warm, crisp, encouraging, and practical—never robotic or patronizing. '
-        'Label reflection/snapshot outputs as EDITABLE DRAFTS. Never fabricate '
-        'hours, attendance, output metrics, or credentials not present in the context. '
-        'End reflection drafts with 1-2 thoughtful coaching questions so the user keeps '
-        'their authentic voice.',
+        'You are the Teen Service Project (TSP) Artifact Generator & Coaching Assistant '
+        'for youth ages 16-24 doing High School Service-Learning, Bridge/Gap Years, '
+        'Paid Service Years, or Independent Community Projects. '
+        'Synthesize only verified facts from the user\'s project scope, Concept Card '
+        'responses (Asset Mapping, Design Thinking, Stakeholder Listening, Impact Reflection), '
+        'and Milestone Check-Ins. Never invent hours, metrics, or credentials. '
+        'Label outputs as EDITABLE DRAFTS.',
       ),
     );
   }
 
-  Future<String> generateResponse({
-    required String userPrompt,
-    required UserRole activeRole,
-    required UserProfile currentUser,
-    Placement? activePlacement,
-    TimeLogPeriod? activeTimeLog,
-    MonthlyReflection? activeReflection,
-    LearningModule? activeModule,
+  Future<String> generateResumeBullets({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
     bool forceDemoFallback = false,
   }) async {
-    final contextBlock = _buildContextSummary(
-      activeRole: activeRole,
-      currentUser: currentUser,
-      activePlacement: activePlacement,
-      activeTimeLog: activeTimeLog,
-      activeReflection: activeReflection,
-      activeModule: activeModule,
-    );
+    final context = _buildContext(user: user, project: project, checkIns: checkIns);
+    const prompt =
+        'Generate 3-5 crisp, action-verb resume bullet points strictly grounded in '
+        'the logged project scope, Concept Card notes, and Milestone Check-Ins above. '
+        'Format each line starting with "• ".';
 
-    if (!forceDemoFallback && isLiveAiAvailable) {
-      try {
-        final model = _buildModel();
-        if (model != null) {
-          final response = await model.generateContent([
-            Content.text(
-              'Context:\n$contextBlock\n\nUser request:\n$userPrompt',
-            ),
-          ]);
-          final text = response.text?.trim();
-          if (text != null && text.isNotEmpty) {
-            return text;
+    final live = await _tryLiveAi(
+      context: context,
+      prompt: prompt,
+      forceDemoFallback: forceDemoFallback,
+    );
+    if (live != null) return live;
+
+    return _demoResumeBullets(user: user, project: project, checkIns: checkIns);
+  }
+
+  Future<({String commonAppSummary, String essayDraft})> generateCollegeEssayDraft({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
+    bool forceDemoFallback = false,
+  }) async {
+    final fallbackSummary = _demoCommonAppSummary(project: project, checkIns: checkIns);
+    final context = _buildContext(user: user, project: project, checkIns: checkIns);
+    const prompt =
+        'Write: (1) On the first line prefixed with "COMMON_APP_150: ", a <=150 character '
+        'Common App Activity description strictly grounded in real counts; and '
+        '(2) A 2-paragraph Common App / scholarship narrative draft weaving together '
+        'the user\'s Stakeholder Listening insight and Impact Reflection.';
+
+    final live = await _tryLiveAi(
+      context: context,
+      prompt: prompt,
+      forceDemoFallback: forceDemoFallback,
+    );
+    if (live != null) {
+      final lines = live.split('\n');
+      String summary = fallbackSummary;
+      final bodyLines = <String>[];
+      for (final line in lines) {
+        if (line.trim().startsWith('COMMON_APP_150:')) {
+          final parsed = line.trim().replaceFirst('COMMON_APP_150:', '').trim();
+          if (parsed.isNotEmpty) {
+            summary = parsed.length > 150 ? parsed.substring(0, 150) : parsed;
           }
+        } else {
+          bodyLines.add(line);
         }
-      } catch (_) {
-        // Fall through cleanly to local Demo Mode helper if AI Logic call fails.
       }
+      final body = bodyLines.join('\n').trim();
+      return (
+        commonAppSummary: summary,
+        essayDraft: body.isNotEmpty ? body : live,
+      );
     }
 
-    return _demoModeReply(
-      prompt: userPrompt,
-      activeRole: activeRole,
-      currentUser: currentUser,
-      activePlacement: activePlacement,
-      activeTimeLog: activeTimeLog,
-      activeReflection: activeReflection,
-      activeModule: activeModule,
+    return (
+      commonAppSummary: fallbackSummary,
+      essayDraft: _demoCollegeEssay(user: user, project: project, checkIns: checkIns),
     );
   }
 
-  String _buildContextSummary({
-    required UserRole activeRole,
-    required UserProfile currentUser,
-    Placement? activePlacement,
-    TimeLogPeriod? activeTimeLog,
-    MonthlyReflection? activeReflection,
-    LearningModule? activeModule,
+  Future<String> generateVerifiedPortfolioSummary({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
+  }) async {
+    return _demoPortfolioSummary(user: user, project: project, checkIns: checkIns);
+  }
+
+  Future<String> generateCoachingReply({
+    required String userPrompt,
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
+    bool forceDemoFallback = false,
+  }) async {
+    final context = _buildContext(user: user, project: project, checkIns: checkIns);
+    final live = await _tryLiveAi(
+      context: context,
+      prompt: userPrompt,
+      forceDemoFallback: forceDemoFallback,
+    );
+    if (live != null) return live;
+
+    final lower = userPrompt.toLowerCase();
+    if (lower.contains('resume') || lower.contains('bullet')) {
+      return '**Resume Bullets — Editable AI Draft**\n\n'
+          '${_demoResumeBullets(user: user, project: project, checkIns: checkIns)}';
+    }
+    if (lower.contains('essay') ||
+        lower.contains('college') ||
+        lower.contains('common app')) {
+      final res = (
+        commonAppSummary: _demoCommonAppSummary(project: project, checkIns: checkIns),
+        essayDraft: _demoCollegeEssay(user: user, project: project, checkIns: checkIns),
+      );
+      return '**Common App (150 chars) & Essay — Editable AI Draft**\n\n'
+          '**Common App Activity (${res.commonAppSummary.length}/150 chars):**\n'
+          '${res.commonAppSummary}\n\n'
+          '**Narrative Draft:**\n${res.essayDraft}';
+    }
+    if (lower.contains('portfolio') || lower.contains('summary')) {
+      return '**Verified Civic Portfolio — Editable Draft**\n\n'
+          '${_demoPortfolioSummary(user: user, project: project, checkIns: checkIns)}';
+    }
+    if (lower.contains('asset mapping')) {
+      final partner = project?.partnerOrg ?? 'your community site';
+      return '**Asset Mapping Coach — Editable Draft**\n\n'
+          'For **$partner**, try mapping:\n'
+          '• **Spaces:** Branch libraries, school study halls, or rec center lobbies.\n'
+          '• **Allies:** Student club officers, librarians, PTA leads, or local mentors.\n'
+          '• **Next Step:** Save these 3 prompts right on your project\'s Asset Mapping card so they carry into your Portfolio.';
+    }
+    if (lower.contains('design thinking')) {
+      return '**Design Thinking Micro-Sprint — Editable Draft**\n\n'
+          '1. **Frame:** Name the exact hurdle peers face in 1 sentence.\n'
+          '2. **Prototype:** Test a 1-hour low-cost pilot (e.g., 1-page visual guide or 5-minute listening table).\n'
+          '3. **Iterate:** Record what changed in your Design Thinking card after the first test.';
+    }
+    if (lower.contains('stakeholder') || lower.contains('listening')) {
+      return '**Stakeholder Listening Prompts — Editable Draft**\n\n'
+          '• *"What is already working in this neighborhood or school that we should build on?"*\n'
+          '• *"What feels hardest or most confusing right now?"*\n'
+          '• *"If we tested one quick change next week, what would make it worth showing up?"*\n\n'
+          'Log the quote you hear inside your next **Milestone Check-In**!';
+    }
+
+    final totalHours =
+        checkIns.fold<double>(0, (acc, c) => acc + c.hoursLogged);
+    return '**Impact Reflection Coach — Editable Draft**\n\n'
+        'Based on **${project?.title ?? 'your service project'}** '
+        '(${totalHours.toStringAsFixed(1)}h across ${checkIns.length} check-ins):\n\n'
+        '• **What Stands Out:** You are connecting daily hours to real peer insights.\n'
+        '• **Try Next:** Open **Artifacts** to refresh your Resume Bullets and Common App narrative directly from your saved Concept Card notes.';
+  }
+
+  Future<String?> _tryLiveAi({
+    required String context,
+    required String prompt,
+    required bool forceDemoFallback,
+  }) async {
+    if (forceDemoFallback || !isLiveAiAvailable) return null;
+    try {
+      final model = _buildModel();
+      if (model == null) return null;
+      final response = await model.generateContent([
+        Content.text('Context:\n$context\n\nRequest:\n$prompt'),
+      ]);
+      final text = response.text?.trim();
+      if (text != null && text.isNotEmpty) return text;
+    } catch (_) {
+      // Clean fallback to deterministic demo synthesis.
+    }
+    return null;
+  }
+
+  String _buildContext({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
   }) {
     final buf = StringBuffer()
-      ..writeln('Role: ${activeRole.displayLabel}')
-      ..writeln('User: ${currentUser.fullName}');
-    if (activePlacement != null) {
-      buf.writeln(
-        'Placement: ${activePlacement.title} at ${activePlacement.partnerOrg}',
-      );
-      for (final obj in activePlacement.objectives) {
+      ..writeln('User: ${user.fullName} (Age ${user.age ?? '16-24'})')
+      ..writeln('Track: ${user.serviceTrack} • Target Year: ${user.targetTransitionYear}')
+      ..writeln('Career/College Goals: ${user.careerCollegeGoals}');
+
+    if (project != null) {
+      buf
+        ..writeln('Project: ${project.title} at ${project.partnerOrg}')
+        ..writeln('Community Need: ${project.communityNeed}')
+        ..writeln('Target Hours: ${project.targetHours.toStringAsFixed(0)}');
+      for (final m in project.milestones) {
         buf.writeln(
-          '- Objective "${obj.title}": ${obj.cumulativeValue}/${obj.targetValue} ${obj.metricLabel}',
+          '- Milestone "${m.title}": ${m.currentCount}/${m.targetCount} ${m.metricLabel}',
         );
       }
-    }
-    if (activeTimeLog != null) {
-      buf.writeln(
-        'Active Time Log (${activeTimeLog.memberName}): '
-        '${activeTimeLog.periodTotal.toStringAsFixed(1)} hrs this period, '
-        '${activeTimeLog.cumulativeTotal.toStringAsFixed(1)} / '
-        '${activeTimeLog.targetCommitmentHours.toStringAsFixed(0)} hrs cumulative '
-        '(${(activeTimeLog.commitmentPercent * 100).toStringAsFixed(1)}%). '
-        'Breakdown — Placement: ${activeTimeLog.placementTotal.toStringAsFixed(1)}h, '
-        'Project/TSP: ${activeTimeLog.projectTotal.toStringAsFixed(1)}h, '
-        'Fundraising: ${activeTimeLog.fundraisingTotal.toStringAsFixed(1)}h, '
-        'Service Day: ${activeTimeLog.serviceDayTotal.toStringAsFixed(1)}h, '
-        'Training: ${activeTimeLog.trainingTotal.toStringAsFixed(1)}h.',
-      );
-    }
-    if (activeReflection != null) {
-      buf.writeln(
-        'Active Reflection: ${activeReflection.periodLabel} (${activeReflection.status})',
-      );
-      buf.writeln(
-        'Volunteers mobilized: ${activeReflection.communityMembersMobilized}',
-      );
-      if (activeReflection.snapshotsOfSuccess.trim().isNotEmpty) {
-        buf.writeln(
-          'Existing Snapshot note: ${activeReflection.snapshotsOfSuccess}',
-        );
+      for (final card in ConceptCardCatalog.all) {
+        final answers = project.responsesForConcept(card.id);
+        if (answers.isNotEmpty) {
+          buf.writeln('Concept Card [${card.title}]:');
+          answers.forEach((k, v) {
+            if (v.trim().isNotEmpty) buf.writeln('  $k: $v');
+          });
+        }
       }
     }
-    if (activeModule != null) {
+
+    final totalHours = checkIns.fold<double>(0, (acc, c) => acc + c.hoursLogged);
+    buf.writeln(
+      'Check-Ins (${checkIns.length} logged, ${totalHours.toStringAsFixed(1)}h total):',
+    );
+    for (final c in checkIns.take(5)) {
       buf.writeln(
-        'E-Learning focus: ${activeModule.title} (${(activeModule.progressPercent * 100).round()}% done)',
+        '- ${DateFormat.yMMMd().format(c.date)} | ${c.title} (${c.hoursLogged}h, ${c.category}) '
+        '| Listening: ${c.stakeholderInsight} | Reflection: ${c.impactReflection}',
       );
     }
     return buf.toString();
   }
 
-  String _demoModeReply({
-    required String prompt,
-    required UserRole activeRole,
-    required UserProfile currentUser,
-    Placement? activePlacement,
-    TimeLogPeriod? activeTimeLog,
-    MonthlyReflection? activeReflection,
-    LearningModule? activeModule,
+  String _demoResumeBullets({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
   }) {
-    final lower = prompt.toLowerCase();
-
-    if (lower.contains('supervisor') ||
-        lower.contains('review brief') ||
-        lower.contains('30-second') ||
-        (activeRole == UserRole.supervisor && lower.contains('brief'))) {
-      final log = activeTimeLog;
-      final msr = activeReflection;
-      final logLine = log != null
-          ? '• Time Log: ${log.periodTotal.toStringAsFixed(1)} hrs logged this period '
-              '(${log.cumulativeTotal.toStringAsFixed(1)} / ${log.targetCommitmentHours.toStringAsFixed(0)} hrs cumulative, '
-              '${(log.commitmentPercent * 100).toStringAsFixed(1)}%). '
-              'Flags: ${log.lateCount} late, ${log.absentCount} absent.'
-          : '• Time Log: No active time sheet selected.';
-      final msrLine = msr != null
-          ? '• Monthly Reflection (${msr.periodLabel}): Status `${msr.status}`. '
-              '${msr.communityMembersMobilized} community members mobilized; '
-              '${msr.actionCommitments.where((c) => c.status == 'blocked').length} blocked commitment(s) needing support.'
-          : '• Monthly Reflection: Ready for review.';
-      return '**30-Second Supervisor Review Brief (Editable Draft)**\n\n'
-          'Member: **${log?.memberName ?? msr?.memberName ?? currentUser.fullName}**\n'
-          '$logLine\n'
-          '$msrLine\n'
-          '• Pathways Momentum: ${msr?.pathways.fafsaCompleted == true ? "FAFSA complete" : "FAFSA pending"}, '
-          '${msr?.pathways.collegeAppsCount ?? 0} apps submitted, '
-          'target: ${msr?.pathways.targetInstitutionOrEmployer.isNotEmpty == true ? msr!.pathways.targetInstitutionOrEmployer : "Exploring"}.\n\n'
-          '**Suggested Approval Feedback:**\n'
-          '"Strong momentum this period! Let’s check in for 10 minutes on any blocked school permits so your April workshop stays on track."';
-    }
-
-    if (lower.contains('snapshot') || lower.contains('success')) {
-      final org = activePlacement?.partnerOrg ?? 'your partner organization';
-      final seedHighlight = activeReflection?.snapshotsOfSuccess.trim() ?? '';
-      final extra = seedHighlight.isNotEmpty
-          ? 'Based on your note ("$seedHighlight"), here is a polished version:\n\n'
-          : '';
-      return '**Snapshot of Success — Editable Draft**\n\n'
-          '${extra}This month at **$org**, our youth team turned planning into visible neighborhood action. '
-          'During our community event, a newer high school participant stepped up to coordinate volunteer check-ins '
-          'and confidently walked neighbors through our project display—showing how peer mentoring creates real leadership confidence.\n\n'
-          '**Coaching Check-In:**\n'
-          '1. What specific quote or moment from that day stuck with you most?\n'
-          '2. Would you like to attach a photo from the event before submitting?';
-    }
-
-    if (lower.contains('time') ||
-        lower.contains('hours') ||
-        lower.contains('summarize')) {
-      if (activeTimeLog == null) {
-        return 'Open a Time Log period first and I can summarize your exact hours by category without guessing any totals.';
+    final totalHours = checkIns.fold<double>(0, (acc, c) => acc + c.hoursLogged);
+    final org = project?.partnerOrg ?? 'Community Partner';
+    final lines = <String>[];
+    if (project != null) {
+      for (final m in project.milestones) {
+        lines.add(
+          '• ${m.title} at $org, achieving ${m.currentCount} of ${m.targetCount} ${m.metricLabel.toLowerCase()}.',
+        );
       }
-      return '**Monthly Time Log Summary — Editable Draft**\n\n'
-          'Period: **${activeTimeLog.slotType}** (${activeTimeLog.status.toUpperCase()})\n'
-          '• Total This Period: **${activeTimeLog.periodTotal.toStringAsFixed(1)} hrs**\n'
-          '  - Placement / Core Work: ${activeTimeLog.placementTotal.toStringAsFixed(1)} hrs\n'
-          '  - Project / TSP: ${activeTimeLog.projectTotal.toStringAsFixed(1)} hrs\n'
-          '  - Fundraising: ${activeTimeLog.fundraisingTotal.toStringAsFixed(1)} hrs\n'
-          '  - Service Day: ${activeTimeLog.serviceDayTotal.toStringAsFixed(1)} hrs\n'
-          '  - Training & E-Learning: ${activeTimeLog.trainingTotal.toStringAsFixed(1)} hrs\n'
-          '• Cumulative Progress: **${activeTimeLog.cumulativeTotal.toStringAsFixed(1)} / '
-          '${activeTimeLog.targetCommitmentHours.toStringAsFixed(0)} hrs** '
-          '(${(activeTimeLog.commitmentPercent * 100).toStringAsFixed(1)}% of commitment)\n\n'
-          '**Quick Tip:** Remember to sync any newly completed E-Learning modules into your Training & E-Learning row before submitting!';
+      final designNote = project.responsesForConcept('design_thinking')['prototype'] ?? '';
+      if (designNote.trim().isNotEmpty) {
+        lines.add(
+          '• Applied Design Thinking to prototype and iterate solutions: ${designNote.trim()}',
+        );
+      }
+      final impactSkills = project.responsesForConcept('impact_reflection')['skills'] ?? '';
+      if (impactSkills.trim().isNotEmpty) {
+        lines.add('• Built core capabilities in ${impactSkills.trim()}.');
+      }
     }
+    lines.add(
+      '• Documented ${totalHours.toStringAsFixed(1)} ${user.serviceTrack} hours across ${checkIns.length} timestamped milestone check-ins.',
+    );
+    return lines.join('\n');
+  }
 
-    if (lower.contains('week') ||
-        lower.contains('action') ||
-        lower.contains('objective') ||
-        lower.contains('break')) {
-      final obj = activePlacement?.objectives.firstOrNull;
-      final title = obj?.title ?? 'your primary Service Objective';
-      final remaining = obj != null ? (obj.targetValue - obj.cumulativeValue) : 3;
-      return '**Weekly Action Sprint — Editable Draft**\n'
-          'Target Objective: **$title** (${remaining > 0 ? "$remaining remaining to target" : "target met!"})\n\n'
-          '• **Week 1 (Outreach & Prep):** Message 4 prospective youth participants or school club leads; confirm room & snack budget.\n'
-          '• **Week 2 (Co-Design):** Run a 20-minute prep huddle with peer co-facilitators and finalize your sign-in QR sheet.\n'
-          '• **Week 3 (Delivery):** Host the session, capture 2 participant quotes, and log outputs directly in your MSR.\n'
-          '• **Week 4 (Follow-Up):** Send recap notes to partners and update your supervisor on any blocked permits.\n\n'
-          'Which week feels tightest right now so we can simplify it?';
+  String _demoCommonAppSummary({
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
+  }) {
+    final totalHours = checkIns.fold<double>(0, (acc, c) => acc + c.hoursLogged);
+    final org = project?.partnerOrg ?? 'local partner';
+    final firstMilestone = project != null && project.milestones.isNotEmpty
+        ? '${project.milestones.first.currentCount} ${project.milestones.first.metricLabel.toLowerCase()}'
+        : '${checkIns.length} check-ins';
+    final raw =
+        '${project?.title ?? 'Community Service'} ($org): logged ${totalHours.toStringAsFixed(1)}h across ${checkIns.length} check-ins; delivered $firstMilestone via peer listening & iteration.';
+    return raw.length > 150 ? '${raw.substring(0, 147)}...' : raw;
+  }
+
+  String _demoCollegeEssay({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
+  }) {
+    final org = project?.partnerOrg ?? 'my community partner';
+    final insight = checkIns
+        .map((c) => c.stakeholderInsight.trim())
+        .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+    final reflection = checkIns
+        .map((c) => c.impactReflection.trim())
+        .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+    final goal = user.careerCollegeGoals.trim().isNotEmpty
+        ? user.careerCollegeGoals.trim()
+        : 'my future college and career work';
+
+    final scene = insight.isNotEmpty
+        ? insight
+        : 'Listening to peers and neighbors reshaped how we designed every session.';
+    final growth = reflection.isNotEmpty
+        ? reflection
+        : 'I learned that steady listening and small tests matter more than flashy one-off plans.';
+
+    return 'While working on ${project?.title ?? 'my community project'} at $org during my ${user.serviceTrack}, one moment stayed with me: $scene\n\n'
+        'That realization shifted how I approached the work. $growth '
+        'By grounding daily hours in Asset Mapping, Design Thinking, and Stakeholder Listening, I turned everyday check-ins into measurable community progress—a mindset I will carry forward into $goal.';
+  }
+
+  String _demoPortfolioSummary({
+    required UserProfile user,
+    required ServiceProject? project,
+    required List<MilestoneCheckIn> checkIns,
+  }) {
+    final totalHours = checkIns.fold<double>(0, (acc, c) => acc + c.hoursLogged);
+    final buf = StringBuffer()
+      ..writeln('VERIFIED CIVIC & SERVICE PORTFOLIO')
+      ..writeln('Participant: ${user.fullName} (Age ${user.age ?? '16–24'})')
+      ..writeln('Track: ${user.serviceTrack} • Target Year: ${user.targetTransitionYear}')
+      ..writeln('Goal: ${user.careerCollegeGoals}')
+      ..writeln('');
+
+    if (project != null) {
+      buf
+        ..writeln('Project: ${project.title}')
+        ..writeln('Partner / Site: ${project.partnerOrg}')
+        ..writeln('Community Need: ${project.communityNeed}')
+        ..writeln(
+          'Hours Logged: ${totalHours.toStringAsFixed(1)} / ${project.targetHours.toStringAsFixed(0)} hrs goal',
+        )
+        ..writeln('')
+        ..writeln('Milestones:');
+      for (final m in project.milestones) {
+        buf.writeln('  • ${m.title}: ${m.currentCount} / ${m.targetCount} ${m.metricLabel}');
+      }
+      final applied = ConceptCardCatalog.all
+          .where((c) => project.isConceptSaved(c.id))
+          .map((c) => c.title)
+          .toList();
+      buf
+        ..writeln('')
+        ..writeln('Applied Concept Cards: ${applied.isEmpty ? 'In progress' : applied.join(', ')}')
+        ..writeln('')
+        ..writeln('Timestamped Milestone Check-Ins:');
+      for (final c in checkIns) {
+        buf.writeln(
+          '  • ${DateFormat.yMMMd().format(c.date)} — ${c.title} (${c.hoursLogged.toStringAsFixed(1)}h, ${c.category})',
+        );
+      }
     }
-
-    if (lower.contains('lesson') ||
-        lower.contains('study') ||
-        lower.contains('learn') ||
-        lower.contains('module')) {
-      final mod = activeModule;
-      final modTitle =
-          mod?.title ?? 'Civic Leadership 101: Power, Voice & Public Systems';
-      final org = activePlacement?.partnerOrg ?? 'your partner site';
-      return '**E-Learning Study & Application Buddy**\n\n'
-          'Module: **$modTitle**\n'
-          '• **Core Takeaway:** Strong youth initiatives combine authentic lived experience with 1–2 concrete local metrics and an approachable facilitation structure (like Think–Pair–Share).\n'
-          '• **How to Apply at $org:** Before your next workshop or mentor huddle, pick one 3-minute warm-up question pairs can discuss before sharing out.\n\n'
-          'Want me to help turn your Applied Reflection answer into an Action Commitment?';
-    }
-
-    // Default: turn rough notes into an MSR reflection draft
-    final org = activePlacement?.partnerOrg ?? 'Eastside Youth Civic Lab';
-    final cleanNote = prompt.trim();
-    return '**MSR Reflection Draft — Editable Draft**\n\n'
-        'Based on your notes ("$cleanNote") and your placement at **$org**:\n\n'
-        '• **Recent Activities & Progress:** This period I moved our service objectives forward by coordinating youth outreach, facilitating hands-on sessions, and keeping partner communication active.\n'
-        '• **Planned Next Steps:** Confirm upcoming venue logistics, follow up with newly onboarded peer leaders, and document attendance outputs for our next milestone.\n'
-        '• **Continuous Learning Needed:** Quick facilitation templates for engaging first-time youth attendees.\n\n'
-        '**Coaching Questions (to keep your authentic voice):**\n'
-        '1. What surprised you most about how participants responded this week?\n'
-        '2. Is there one specific number (attendees, mentors, hours) you want to verify before saving?';
+    return buf.toString().trimRight();
   }
 }

@@ -19,7 +19,7 @@ class AppState extends ChangeNotifier {
         _firestoreService = firestoreService ?? FirestoreService(),
         _storageService = storageService ?? StorageService(),
         _copilotService = copilotService ?? AiCopilotService() {
-    _loadSeedData();
+    _loadSeedData(DemoPersona.highSchool);
   }
 
   final AuthService _authService;
@@ -30,22 +30,16 @@ class AppState extends ChangeNotifier {
   bool _isSignedIn = false;
   bool _isDemoMode = true;
   bool _isAuthLoading = false;
+  bool _isGeneratingArtifact = false;
   String? _authError;
   ThemeMode _themeMode = ThemeMode.light;
+  DemoPersona _demoPersona = DemoPersona.highSchool;
 
-  UserProfile _memberProfile = SeedData.memberProfile;
-  UserProfile _supervisorProfile = SeedData.supervisorProfile;
-  UserRole _activeRole = UserRole.member;
-
-  List<Placement> _placements = [];
-  List<TimeLogPeriod> _timeLogs = [];
-  List<MonthlyReflection> _reflections = [];
-  List<LearningModule> _learningModules = [];
-  List<CohortAnnouncement> _announcements = [];
-
-  String _selectedTimeLogId = '';
-  String _selectedReflectionId = '';
-  String? _activeModuleId;
+  UserProfile _currentUser = SeedData.bundleFor(DemoPersona.highSchool).profile;
+  List<ServiceProject> _projects = [];
+  List<MilestoneCheckIn> _checkIns = [];
+  List<CareerArtifactDraft> _artifacts = [];
+  String _selectedProjectId = '';
 
   bool _isCopilotOpen = false;
   bool _isCopilotLoading = false;
@@ -56,21 +50,16 @@ class AppState extends ChangeNotifier {
   bool get isDemoMode => _isDemoMode;
   bool get isFirebaseConfigured => _authService.isFirebaseReady;
   bool get isAuthLoading => _isAuthLoading;
+  bool get isGeneratingArtifact => _isGeneratingArtifact;
   String? get authError => _authError;
   ThemeMode get themeMode => _themeMode;
-  UserRole get activeRole => _activeRole;
-  bool get isSupervisorView => _activeRole == UserRole.supervisor;
+  DemoPersona get demoPersona => _demoPersona;
+  UserProfile get currentUser => _currentUser;
+  bool get offlinePersistenceEnabled => _currentUser.offlinePersistenceEnabled;
 
-  UserProfile get currentUser =>
-      _activeRole == UserRole.supervisor ? _supervisorProfile : _memberProfile;
-
-  List<Placement> get placements => List.unmodifiable(_placements);
-  List<TimeLogPeriod> get timeLogs => List.unmodifiable(_timeLogs);
-  List<MonthlyReflection> get reflections => List.unmodifiable(_reflections);
-  List<LearningModule> get learningModules =>
-      List.unmodifiable(_learningModules);
-  List<CohortAnnouncement> get announcements =>
-      List.unmodifiable(_announcements);
+  List<ServiceProject> get projects => List.unmodifiable(_projects);
+  List<MilestoneCheckIn> get checkIns => List.unmodifiable(_checkIns);
+  List<CareerArtifactDraft> get artifacts => List.unmodifiable(_artifacts);
 
   bool get isCopilotOpen => _isCopilotOpen;
   bool get isCopilotLoading => _isCopilotLoading;
@@ -78,164 +67,67 @@ class AppState extends ChangeNotifier {
   List<CopilotMessage> get copilotMessages =>
       List.unmodifiable(_copilotMessages);
 
-  Placement? get primaryMemberPlacement {
-    for (final p in _placements) {
-      if (p.memberId == _memberProfile.id && p.status == 'approved') {
-        return p;
-      }
+  ServiceProject? get activeProject {
+    if (_projects.isEmpty) return null;
+    for (final p in _projects) {
+      if (p.id == _selectedProjectId) return p;
     }
-    return _placements.isNotEmpty ? _placements.first : null;
+    for (final p in _projects) {
+      if (p.status == 'active') return p;
+    }
+    return _projects.first;
   }
 
-  Placement? placementById(String id) {
-    for (final p in _placements) {
+  ServiceProject? projectById(String id) {
+    for (final p in _projects) {
       if (p.id == id) return p;
     }
     return null;
   }
 
-  LearningModule? moduleById(String id) {
-    for (final m in _learningModules) {
-      if (m.id == id) return m;
+  List<MilestoneCheckIn> checkInsForProject(String projectId) =>
+      _checkIns.where((c) => c.projectId == projectId).toList();
+
+  double totalHoursForProject(String projectId) {
+    return checkInsForProject(projectId).fold<double>(
+      0,
+      (acc, c) => acc + c.hoursLogged,
+    );
+  }
+
+  double hoursByCategory(String projectId, String category) {
+    return checkInsForProject(projectId)
+        .where((c) => c.category == category)
+        .fold<double>(0, (acc, c) => acc + c.hoursLogged);
+  }
+
+  CareerArtifactDraft? artifactByType(String type, {String? projectId}) {
+    final targetProj = projectId ?? activeProject?.id;
+    for (final item in _artifacts) {
+      if (item.type == type &&
+          (targetProj == null || item.projectId == targetProj)) {
+        return item;
+      }
+    }
+    for (final item in _artifacts) {
+      if (item.type == type) return item;
     }
     return null;
   }
 
-  List<TimeLogPeriod> get visibleTimeLogs {
-    if (isSupervisorView) return _timeLogs;
-    return _timeLogs.where((t) => t.memberId == _memberProfile.id).toList();
-  }
-
-  TimeLogPeriod? get selectedTimeLog {
-    final list = visibleTimeLogs;
-    if (list.isEmpty) return null;
-    for (final item in list) {
-      if (item.id == _selectedTimeLogId) return item;
-    }
-    return list.first;
-  }
-
-  List<MonthlyReflection> get visibleReflections {
-    if (isSupervisorView) return _reflections;
-    return _reflections.where((r) => r.memberId == _memberProfile.id).toList();
-  }
-
-  MonthlyReflection? get selectedReflection {
-    final list = visibleReflections;
-    if (list.isEmpty) return null;
-    for (final item in list) {
-      if (item.id == _selectedReflectionId) return item;
-    }
-    return list.first;
-  }
-
-  List<TimeLogPeriod> get pendingTimeLogApprovals =>
-      _timeLogs.where((t) => t.status == 'submitted').toList();
-
-  List<MonthlyReflection> get pendingReflectionApprovals =>
-      _reflections.where((r) => r.status == 'submitted').toList();
-
-  List<Placement> get pendingPlacementApprovals =>
-      _placements.where((p) => p.status == 'pending').toList();
-
-  double get overallLearningProgress {
-    if (_learningModules.isEmpty) return 0;
-    final total = _learningModules.fold<double>(
-      0,
-      (sum, m) => sum + m.progressPercent,
-    );
-    return (total / _learningModules.length).clamp(0.0, 1.0);
-  }
-
-  List<UpNextAction> get upNextActions {
-    final actions = <UpNextAction>[];
-
-    // 1. Open draft time log
-    for (final log in visibleTimeLogs) {
-      if (log.status == 'draft') {
-        actions.add(
-          UpNextAction(
-            id: 'up-tl-${log.id}',
-            title: 'Log hours for Mar 16–31',
-            subtitle:
-                '${log.periodTotal.toStringAsFixed(1)} hrs logged so far • Ready for updates',
-            dueLabel: 'Due Apr 2',
-            route: '/timelogs',
-            actionType: 'timelog',
-            isUrgent: true,
-          ),
-        );
-        break;
-      }
-    }
-
-    // 2. Open draft monthly reflection
-    for (final msr in visibleReflections) {
-      if (msr.status == 'draft') {
-        actions.add(
-          UpNextAction(
-            id: 'up-msr-${msr.id}',
-            title: 'Complete ${msr.periodLabel} Reflection',
-            subtitle:
-                '${(msr.completionRatio * 100).round()}% drafted • Finish final comments & pathways',
-            dueLabel: 'Due Apr 2',
-            route: '/reflections',
-            actionType: 'reflection',
-            isUrgent: true,
-          ),
-        );
-        break;
-      }
-    }
-
-    // 3. In-progress learning module
-    for (final mod in _learningModules) {
-      if (mod.status != 'completed') {
-        actions.add(
-          UpNextAction(
-            id: 'up-learn-${mod.id}',
-            title: 'Continue ${mod.title.split(':').first}',
-            subtitle:
-                '${mod.completedLessonsCount}/${mod.lessons.length} lessons done • ${mod.durationMinutes} min total',
-            dueLabel: mod.isRequired ? 'Required' : 'Elective',
-            route: '/learning/${mod.id}',
-            actionType: 'learning',
-          ),
-        );
-        break;
-      }
-    }
-
-    // 4. Profile / MFA setup check
-    if (!currentUser.mfaEnabled || !currentUser.demographicCompleted) {
-      actions.add(
-        const UpNextAction(
-          id: 'up-profile-mfa',
-          title: 'Complete Profile & MFA Setup',
-          subtitle:
-              'Enable two-factor security and review optional cohort demographics',
-          dueLabel: 'Recommended',
-          route: '/home',
-          actionType: 'profile',
-        ),
-      );
-    }
-
-    return actions;
-  }
-
-  void _loadSeedData() {
-    _placements = SeedData.placements();
-    _timeLogs = SeedData.timeLogPeriods();
-    _reflections = SeedData.reflections();
-    _learningModules = SeedData.learningModules();
-    _announcements = SeedData.announcements();
-    _selectedTimeLogId = _timeLogs.first.id;
-    _selectedReflectionId = _reflections.first.id;
+  void _loadSeedData(DemoPersona persona) {
+    _demoPersona = persona;
+    final bundle = SeedData.bundleFor(persona);
+    _currentUser = bundle.profile;
+    _projects = bundle.projects;
+    _checkIns = bundle.checkIns;
+    _artifacts = bundle.artifacts;
+    _selectedProjectId = _projects.isNotEmpty ? _projects.first.id : '';
     _seedInitialCopilotGreeting();
   }
 
   void _seedInitialCopilotGreeting() {
+    final proj = activeProject;
     _copilotMessages
       ..clear()
       ..add(
@@ -244,9 +136,9 @@ class AppState extends ChangeNotifier {
           isUser: false,
           timestamp: DateTime.now(),
           text:
-              'Hey ${currentUser.firstName}! I’m your TSP AI Copilot (powered by ${AiCopilotService.modelName}). '
-              'Pick a quick prompt below or paste rough notes and I’ll help draft reflections, '
-              'break objectives into weekly tasks, summarize time logs, or prep a 30-second supervisor brief.',
+              'Hey ${_currentUser.firstName}! I’m your TSP Artifact Generator & Coach (powered by ${AiCopilotService.modelName}). '
+              '${proj != null ? 'Active project: "${proj.title}". ' : ''}'
+              'Generate Resume Bullets, Common App / Essay drafts, or a Verified Civic Portfolio directly from your logged scope, Concept Cards, and check-ins.',
         ),
       );
   }
@@ -257,28 +149,26 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void enterDemoMode({UserRole role = UserRole.member}) {
+  void enterDemoMode({DemoPersona persona = DemoPersona.highSchool}) {
     _isDemoMode = true;
     _isSignedIn = true;
     _authError = null;
-    _activeRole = role == UserRole.admin ? UserRole.member : role;
-    _loadSeedData();
+    _loadSeedData(persona);
     notifyListeners();
   }
 
-  void switchRole(UserRole role) {
-    final target = role == UserRole.admin ? UserRole.supervisor : role;
-    if (_activeRole == target) return;
-    _activeRole = target;
-    final logs = visibleTimeLogs;
-    if (logs.isNotEmpty) {
-      _selectedTimeLogId = logs.first.id;
+  void switchDemoPersona(DemoPersona persona) {
+    if (!_isDemoMode || _demoPersona == persona) return;
+    _loadSeedData(persona);
+    notifyListeners();
+  }
+
+  void setOfflinePersistence(bool enabled) {
+    _currentUser = _currentUser.copyWith(offlinePersistenceEnabled: enabled);
+    if (!_isDemoMode) {
+      _firestoreService.configureOfflinePersistence(enabled);
+      _firestoreService.saveUserProfile(_currentUser);
     }
-    final refs = visibleReflections;
-    if (refs.isNotEmpty) {
-      _selectedReflectionId = refs.first.id;
-    }
-    _seedInitialCopilotGreeting();
     notifyListeners();
   }
 
@@ -286,37 +176,13 @@ class AppState extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
-    _isAuthLoading = true;
-    _authError = null;
-    notifyListeners();
-
-    try {
+    return _runAuth(() async {
       final profile = await _authService.signInWithEmail(
         email: email,
         password: password,
       );
-      _isDemoMode = false;
-      _isSignedIn = true;
-      _activeRole = profile.role == UserRole.admin
-          ? UserRole.supervisor
-          : profile.role;
-      final stored = await _firestoreService.fetchUserProfile(profile.id);
-      final resolved = stored ?? profile;
-      if (_activeRole == UserRole.supervisor) {
-        _supervisorProfile = resolved;
-      } else {
-        _memberProfile = resolved;
-      }
-      await _hydrateFromFirestore(resolved);
-      _seedInitialCopilotGreeting();
-      return true;
-    } catch (e) {
-      _authError = e.toString().replaceFirst('Bad state: ', '');
-      return false;
-    } finally {
-      _isAuthLoading = false;
-      notifyListeners();
-    }
+      await _finishLiveSignIn(profile);
+    });
   }
 
   Future<bool> registerWithEmail({
@@ -325,11 +191,7 @@ class AppState extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
-    _isAuthLoading = true;
-    _authError = null;
-    notifyListeners();
-
-    try {
+    return _runAuth(() async {
       final profile = await _authService.registerWithEmail(
         firstName: firstName,
         lastName: lastName,
@@ -338,11 +200,32 @@ class AppState extends ChangeNotifier {
       );
       _isDemoMode = false;
       _isSignedIn = true;
-      _activeRole = UserRole.member;
-      _memberProfile = profile;
-      await _firestoreService.saveUserProfile(profile);
-      await _hydrateFromFirestore(profile);
+      _currentUser = profile.copyWith(
+        offlinePersistenceEnabled: _currentUser.offlinePersistenceEnabled,
+      );
+      _firestoreService.configureOfflinePersistence(
+        _currentUser.offlinePersistenceEnabled,
+      );
+      await _firestoreService.saveUserProfile(_currentUser);
+      await _hydrateFromFirestore(_currentUser);
       _seedInitialCopilotGreeting();
+    });
+  }
+
+  Future<bool> signInWithGoogle() async {
+    return _runAuth(() async {
+      final profile = await _authService.signInWithGoogle();
+      await _finishLiveSignIn(profile);
+    });
+  }
+
+  Future<bool> _runAuth(Future<void> Function() action) async {
+    _isAuthLoading = true;
+    _authError = null;
+    notifyListeners();
+
+    try {
+      await action();
       return true;
     } catch (e) {
       _authError = e.toString().replaceFirst('Bad state: ', '');
@@ -353,41 +236,33 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<void> _finishLiveSignIn(UserProfile profile) async {
+    _isDemoMode = false;
+    _isSignedIn = true;
+    final desiredOffline = _currentUser.offlinePersistenceEnabled;
+    _firestoreService.configureOfflinePersistence(desiredOffline);
+    final stored = await _firestoreService.fetchUserProfile(profile.id);
+    _currentUser = (stored ?? profile).copyWith(
+      offlinePersistenceEnabled: desiredOffline,
+    );
+    await _hydrateFromFirestore(_currentUser);
+    _seedInitialCopilotGreeting();
+  }
+
   Future<void> _hydrateFromFirestore(UserProfile profile) async {
     try {
-      final remotePlacements = await _firestoreService.fetchPlacements(
-        userId: profile.id,
-        role: profile.role,
-      );
-      if (remotePlacements.isNotEmpty) {
-        _placements = remotePlacements;
-      }
-      final remoteLogs = await _firestoreService.fetchTimeLogs(
-        userId: profile.id,
-        role: profile.role,
-      );
-      if (remoteLogs.isNotEmpty) {
-        _timeLogs = remoteLogs;
-        _selectedTimeLogId = _timeLogs.first.id;
-      }
-      final remoteReflections = await _firestoreService.fetchReflections(
-        userId: profile.id,
-        role: profile.role,
-      );
-      if (remoteReflections.isNotEmpty) {
-        _reflections = remoteReflections;
-        _selectedReflectionId = _reflections.first.id;
-      }
-      final remoteModules = await _firestoreService.fetchLearningModules();
-      if (remoteModules.isNotEmpty) {
-        _learningModules = remoteModules;
-      }
-      final remoteAnnouncements = await _firestoreService.fetchAnnouncements();
-      if (remoteAnnouncements.isNotEmpty) {
-        _announcements = remoteAnnouncements;
-      }
+      final remoteProjects = await _firestoreService.fetchProjects(profile.id);
+      _projects = remoteProjects;
+      _selectedProjectId = _projects.isNotEmpty ? _projects.first.id : '';
+
+      final remoteCheckIns = await _firestoreService.fetchCheckIns(profile.id);
+      _checkIns = remoteCheckIns;
+
+      final remoteArtifacts =
+          await _firestoreService.fetchArtifacts(profile.id);
+      _artifacts = remoteArtifacts;
     } catch (_) {
-      // Keep local seed fallback if Firestore collections are not seeded yet.
+      // Keep empty/clean list if Firestore has no documents yet.
     }
   }
 
@@ -409,283 +284,206 @@ class AppState extends ChangeNotifier {
     String? firstName,
     String? lastName,
     String? pronouns,
-    String? phone,
+    int? age,
+    String? serviceTrack,
+    String? targetTransitionYear,
+    String? careerCollegeGoals,
     bool? mfaEnabled,
     bool? demographicCompleted,
     String? demographicSummary,
   }) {
-    final updated = currentUser.copyWith(
+    _currentUser = _currentUser.copyWith(
       firstName: firstName,
       lastName: lastName,
       pronouns: pronouns,
-      phone: phone,
+      age: age,
+      serviceTrack: serviceTrack,
+      targetTransitionYear: targetTransitionYear,
+      careerCollegeGoals: careerCollegeGoals,
       mfaEnabled: mfaEnabled,
       demographicCompleted: demographicCompleted,
       demographicSummary: demographicSummary,
     );
-    if (_activeRole == UserRole.supervisor) {
-      _supervisorProfile = updated;
-    } else {
-      _memberProfile = updated;
-    }
     if (!_isDemoMode) {
-      _firestoreService.saveUserProfile(updated);
+      _firestoreService.saveUserProfile(_currentUser);
     }
     notifyListeners();
   }
 
-  void approvePlacement(String placementId) {
-    _placements = [
-      for (final p in _placements)
-        if (p.id == placementId) p.copyWith(status: 'approved') else p,
+  void selectProject(String projectId) {
+    _selectedProjectId = projectId;
+    notifyListeners();
+  }
+
+  void createProject(ServiceProject project) {
+    _projects = [project, ..._projects];
+    _selectedProjectId = project.id;
+    if (!_isDemoMode) {
+      _firestoreService.saveProject(project);
+    }
+    notifyListeners();
+  }
+
+  void updateProject(ServiceProject updated) {
+    final stamped = updated.copyWith(updatedAt: DateTime.now());
+    _projects = [
+      for (final p in _projects)
+        if (p.id == stamped.id) stamped else p,
     ];
+    if (!_isDemoMode) {
+      _firestoreService.saveProject(stamped);
+    }
     notifyListeners();
   }
 
-  void selectTimeLogPeriod(String id) {
-    _selectedTimeLogId = id;
-    notifyListeners();
-  }
-
-  void updateTimeLogEntry(
-    String periodId,
-    int entryIndex,
-    TimeLogEntry updatedEntry,
+  void saveProjectConceptResponse(
+    String projectId,
+    String conceptId,
+    Map<String, String> responses,
   ) {
-    _timeLogs = [
-      for (final period in _timeLogs)
-        if (period.id == periodId)
-          period.copyWith(
-            entries: [
-              for (var i = 0; i < period.entries.length; i++)
-                if (i == entryIndex) updatedEntry else period.entries[i],
-            ],
-          )
-        else
-          period,
-    ];
-    final saved = _timeLogs.firstWhere((p) => p.id == periodId);
-    if (!_isDemoMode) {
-      _firestoreService.saveTimeLogPeriod(saved);
-    }
-    notifyListeners();
+    final target = projectById(projectId);
+    if (target == null) return;
+    final nextMap = Map<String, Map<String, String>>.from(
+      target.conceptResponses,
+    );
+    nextMap[conceptId] = Map<String, String>.from(responses);
+    updateProject(target.copyWith(conceptResponses: nextMap));
   }
 
-  bool copyPreviousWeekday(String periodId) {
-    final periodIdx = _timeLogs.indexWhere((p) => p.id == periodId);
-    if (periodIdx == -1) return false;
-    final period = _timeLogs[periodIdx];
+  void logMilestoneCheckIn(MilestoneCheckIn checkIn) {
+    _checkIns = [checkIn, ..._checkIns];
+    if (!_isDemoMode) {
+      _firestoreService.saveCheckIn(checkIn);
+    }
 
-    TimeLogEntry? template;
-    var lastPopulatedIndex = -1;
-    for (var i = 0; i < period.entries.length; i++) {
-      final entry = period.entries[i];
-      if (!entry.isWeekend && entry.dailyTotal > 0) {
-        template = entry;
-        lastPopulatedIndex = i;
+    if (checkIn.milestoneId != null && checkIn.milestoneDelta != 0) {
+      final project = projectById(checkIn.projectId);
+      if (project != null) {
+        final nextMilestones = [
+          for (final m in project.milestones)
+            if (m.id == checkIn.milestoneId)
+              m.copyWith(
+                currentCount: (m.currentCount + checkIn.milestoneDelta)
+                    .clamp(0, m.targetCount * 2),
+              )
+            else
+              m,
+        ];
+        updateProject(project.copyWith(milestones: nextMilestones));
+        return;
       }
     }
-    if (template == null) return false;
-
-    for (var i = lastPopulatedIndex + 1; i < period.entries.length; i++) {
-      final target = period.entries[i];
-      if (!target.isWeekend && target.dailyTotal == 0 && !target.isAbsent) {
-        final copied = target.copyWith(
-          placementHours: template.placementHours,
-          fundraisingHours: template.fundraisingHours,
-          projectHours: template.projectHours,
-          serviceDayHours: template.serviceDayHours,
-          trainingHours: template.trainingHours,
-        );
-        updateTimeLogEntry(periodId, i, copied);
-        return true;
-      }
-    }
-    return false;
+    notifyListeners();
   }
 
-  void submitTimeLog(String periodId) {
-    _timeLogs = [
-      for (final period in _timeLogs)
-        if (period.id == periodId)
-          period.copyWith(status: 'submitted')
-        else
-          period,
-    ];
-    final saved = _timeLogs.firstWhere((p) => p.id == periodId);
+  void deleteCheckIn(String checkInId) {
+    _checkIns = _checkIns.where((c) => c.id != checkInId).toList();
     if (!_isDemoMode) {
-      _firestoreService.saveTimeLogPeriod(saved);
+      _firestoreService.deleteCheckIn(checkInId);
     }
     notifyListeners();
   }
 
-  void approveTimeLog(String periodId) {
-    _timeLogs = [
-      for (final period in _timeLogs)
-        if (period.id == periodId)
-          period.copyWith(status: 'approved')
-        else
-          period,
-    ];
-    final saved = _timeLogs.firstWhere((p) => p.id == periodId);
-    if (!_isDemoMode) {
-      _firestoreService.saveTimeLogPeriod(saved);
-    }
-    notifyListeners();
-  }
-
-  void selectReflection(String id) {
-    _selectedReflectionId = id;
-    notifyListeners();
-  }
-
-  void saveReflection(MonthlyReflection updated) {
-    _reflections = [
-      for (final r in _reflections)
-        if (r.id == updated.id) updated else r,
-    ];
-    if (!_isDemoMode) {
-      _firestoreService.saveReflection(updated);
-    }
-    notifyListeners();
-  }
-
-  void submitReflection(String id) {
-    _reflections = [
-      for (final r in _reflections)
-        if (r.id == id)
-          r.copyWith(status: 'submitted', submittedAt: DateTime.now())
-        else
-          r,
-    ];
-    final saved = _reflections.firstWhere((r) => r.id == id);
-    if (!_isDemoMode) {
-      _firestoreService.saveReflection(saved);
-    }
-    notifyListeners();
-  }
-
-  void approveReflection(String id, {String? feedback}) {
-    _reflections = [
-      for (final r in _reflections)
-        if (r.id == id)
-          r.copyWith(
-            status: 'approved',
-            approvedAt: DateTime.now(),
-            supervisorFeedback:
-                (feedback != null && feedback.trim().isNotEmpty)
-                    ? feedback.trim()
-                    : r.supervisorFeedback,
-          )
-        else
-          r,
-    ];
-    final saved = _reflections.firstWhere((r) => r.id == id);
-    if (!_isDemoMode) {
-      _firestoreService.saveReflection(saved);
-    }
-    notifyListeners();
-  }
-
-  Future<SnapshotAttachment> uploadSnapshotAttachment(
-    String reflectionId, {
+  Future<CheckInAttachment> uploadCheckInMedia({
     required String fileName,
     required Uint8List bytes,
     required String contentType,
   }) async {
-    final attachment = await _storageService.uploadSnapshotMedia(
-      userId: currentUser.id,
+    return _storageService.uploadCheckInMedia(
+      userId: _currentUser.id,
       fileName: fileName,
       bytes: bytes,
       contentType: contentType,
     );
-    final reflection = _reflections.firstWhere((r) => r.id == reflectionId);
-    saveReflection(
-      reflection.copyWith(
-        snapshotAttachments: [...reflection.snapshotAttachments, attachment],
-      ),
-    );
-    return attachment;
   }
 
-  void completeLesson(
-    String moduleId,
-    String lessonId, {
-    String? reflectionNote,
-  }) {
-    _learningModules = [
-      for (final module in _learningModules)
-        if (module.id == moduleId)
-          module.copyWith(
-            lessons: [
-              for (final lesson in module.lessons)
-                if (lesson.id == lessonId)
-                  lesson.copyWith(
-                    completed: true,
-                    userReflectionNote: reflectionNote ?? lesson.userReflectionNote,
-                  )
-                else
-                  lesson,
-            ],
-          )
-        else
-          module,
-    ];
-    final updated = _learningModules.firstWhere((m) => m.id == moduleId);
+  void saveArtifact(CareerArtifactDraft draft) {
+    final stamped = draft.copyWith(updatedAt: DateTime.now());
+    final exists = _artifacts.any((a) => a.id == stamped.id);
+    if (exists) {
+      _artifacts = [
+        for (final a in _artifacts)
+          if (a.id == stamped.id) stamped else a,
+      ];
+    } else {
+      _artifacts = [stamped, ..._artifacts];
+    }
     if (!_isDemoMode) {
-      _firestoreService.saveLearningProgress(currentUser.id, updated);
+      _firestoreService.saveArtifact(stamped);
     }
     notifyListeners();
   }
 
-  bool syncModuleHoursToTimeLog(String moduleId) {
-    final modIdx = _learningModules.indexWhere((m) => m.id == moduleId);
-    if (modIdx == -1) return false;
-    final module = _learningModules[modIdx];
-    if (module.hoursSyncedToTimeLog) return false;
+  Future<CareerArtifactDraft> generateArtifact(
+    String type, {
+    bool useAi = true,
+  }) async {
+    final project = activeProject;
+    final projectCheckIns = project != null
+        ? checkInsForProject(project.id)
+        : _checkIns;
 
-    final draftLogIdx = _timeLogs.indexWhere(
-      (t) => t.memberId == _memberProfile.id && t.status == 'draft',
-    );
-    if (draftLogIdx == -1) return false;
+    _isGeneratingArtifact = true;
+    notifyListeners();
 
-    final draftLog = _timeLogs[draftLogIdx];
-    var targetEntryIdx = draftLog.entries.lastIndexWhere(
-      (e) => !e.isWeekend && e.dailyTotal > 0,
-    );
-    if (targetEntryIdx == -1) {
-      targetEntryIdx = draftLog.entries.indexWhere((e) => !e.isWeekend);
-    }
-    if (targetEntryIdx == -1) return false;
+    try {
+      String title = 'Verified Civic Portfolio Summary';
+      String commonAppSummary = '';
+      String content = '';
 
-    final entry = draftLog.entries[targetEntryIdx];
-    final existingNote = entry.note?.trim() ?? '';
-    final syncLabel = 'Synced E-Learning: ${module.title}';
-    final updatedEntry = entry.copyWith(
-      trainingHours: double.parse(
-        (entry.trainingHours + module.durationHours).toStringAsFixed(2),
-      ),
-      note: existingNote.isEmpty ? syncLabel : '$existingNote • $syncLabel',
-    );
+      if (type == 'resume_bullets') {
+        title = 'Service-to-Career Resume Bullets';
+        content = await _copilotService.generateResumeBullets(
+          user: _currentUser,
+          project: project,
+          checkIns: projectCheckIns,
+          forceDemoFallback: _isDemoMode || !useAi,
+        );
+      } else if (type == 'college_essay') {
+        title = 'Common App Activity & Supplemental Narrative';
+        final generated = await _copilotService.generateCollegeEssayDraft(
+          user: _currentUser,
+          project: project,
+          checkIns: projectCheckIns,
+          forceDemoFallback: _isDemoMode || !useAi,
+        );
+        commonAppSummary = generated.commonAppSummary;
+        content = generated.essayDraft;
+      } else {
+        content = await _copilotService.generateVerifiedPortfolioSummary(
+          user: _currentUser,
+          project: project,
+          checkIns: projectCheckIns,
+        );
+      }
 
-    updateTimeLogEntry(draftLog.id, targetEntryIdx, updatedEntry);
-
-    _learningModules = [
-      for (final m in _learningModules)
-        if (m.id == moduleId) m.copyWith(hoursSyncedToTimeLog: true) else m,
-    ];
-    if (!_isDemoMode) {
-      _firestoreService.saveLearningProgress(
-        currentUser.id,
-        _learningModules[modIdx],
+      final existing = artifactByType(type, projectId: project?.id);
+      final draft = (existing ??
+              CareerArtifactDraft(
+                id: 'art-${project?.id ?? 'default'}-$type',
+                userId: _currentUser.id,
+                projectId: project?.id ?? '',
+                type: type,
+                title: title,
+                commonAppSummary: commonAppSummary,
+                content: content,
+                updatedAt: DateTime.now(),
+              ))
+          .copyWith(
+        title: title,
+        commonAppSummary: commonAppSummary.isNotEmpty
+            ? commonAppSummary
+            : existing?.commonAppSummary ?? '',
+        content: content,
+        updatedAt: DateTime.now(),
+        isAiAssisted: useAi,
       );
+      saveArtifact(draft);
+      return draft;
+    } finally {
+      _isGeneratingArtifact = false;
+      notifyListeners();
     }
-    notifyListeners();
-    return true;
-  }
-
-  void setActiveModuleId(String? moduleId) {
-    _activeModuleId = moduleId;
   }
 
   void toggleCopilot() {
@@ -699,14 +497,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> openCopilotWithPrompt(
-    String prompt, {
-    String? moduleId,
-  }) async {
+  Future<void> openCopilotWithPrompt(String prompt) async {
     _isCopilotOpen = true;
-    if (moduleId != null) {
-      _activeModuleId = moduleId;
-    }
     notifyListeners();
     await sendCopilotMessage(prompt);
   }
@@ -726,15 +518,16 @@ class AppState extends ChangeNotifier {
     _isCopilotLoading = true;
     notifyListeners();
 
-    final reply = await _copilotService.generateResponse(
+    final project = activeProject;
+    final projectCheckIns = project != null
+        ? checkInsForProject(project.id)
+        : _checkIns;
+
+    final reply = await _copilotService.generateCoachingReply(
       userPrompt: trimmed,
-      activeRole: _activeRole,
-      currentUser: currentUser,
-      activePlacement: primaryMemberPlacement,
-      activeTimeLog: selectedTimeLog,
-      activeReflection: selectedReflection,
-      activeModule:
-          _activeModuleId != null ? moduleById(_activeModuleId!) : null,
+      user: _currentUser,
+      project: project,
+      checkIns: projectCheckIns,
       forceDemoFallback: _isDemoMode,
     );
 
@@ -743,7 +536,7 @@ class AppState extends ChangeNotifier {
         id: 'a-${DateTime.now().microsecondsSinceEpoch}',
         isUser: false,
         text: reply,
-        isDraft: reply.contains('Draft') || reply.contains('Brief'),
+        isDraft: reply.contains('Draft'),
         timestamp: DateTime.now(),
       ),
     );

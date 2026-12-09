@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/external_links.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tsp_card.dart';
 import '../../models/models.dart';
@@ -36,7 +37,9 @@ class ProfileSecurityDrawer extends StatefulWidget {
           final offset = Tween<Offset>(
             begin: const Offset(1, 0),
             end: Offset.zero,
-          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+          ).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          );
           return SlideTransition(position: offset, child: child);
         },
       );
@@ -62,7 +65,10 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
   late TextEditingController _firstNameCtrl;
   late TextEditingController _lastNameCtrl;
   late TextEditingController _pronounsCtrl;
-  late TextEditingController _phoneCtrl;
+  late TextEditingController _ageCtrl;
+  late TextEditingController _transitionYearCtrl;
+  late TextEditingController _goalsCtrl;
+  late String _serviceTrack;
   bool _initialized = false;
   String _selectedCohortGroup = 'Prefer to share aggregated age & region only';
 
@@ -74,7 +80,13 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
       _firstNameCtrl = TextEditingController(text: user.firstName);
       _lastNameCtrl = TextEditingController(text: user.lastName);
       _pronounsCtrl = TextEditingController(text: user.pronouns ?? '');
-      _phoneCtrl = TextEditingController(text: user.phone ?? '');
+      _ageCtrl = TextEditingController(
+        text: user.age != null ? '${user.age}' : '',
+      );
+      _transitionYearCtrl =
+          TextEditingController(text: user.targetTransitionYear);
+      _goalsCtrl = TextEditingController(text: user.careerCollegeGoals);
+      _serviceTrack = user.serviceTrack;
       _initialized = true;
     }
   }
@@ -84,7 +96,9 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
     _pronounsCtrl.dispose();
-    _phoneCtrl.dispose();
+    _ageCtrl.dispose();
+    _transitionYearCtrl.dispose();
+    _goalsCtrl.dispose();
     super.dispose();
   }
 
@@ -102,12 +116,12 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: theme.colorScheme.primary.withAlpha(32),
+                backgroundColor: AppColors.brandBlue.withAlpha(46),
                 child: Text(
                   user.initials,
                   style: TextStyle(
                     color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -116,13 +130,10 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      user.fullName,
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    Text(user.fullName, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 2),
                     Text(
-                      '${user.role.displayLabel} • ${user.cohort ?? "TSP Cohort"}',
+                      '${user.serviceTrack} • Class/Transition ${user.targetTransitionYear}',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -141,7 +152,10 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text('Contact & Pronouns', style: theme.textTheme.titleMedium),
+              Text(
+                'Youth Track & Career Goals',
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -161,6 +175,52 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 ],
               ),
               const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                key: ValueKey(_serviceTrack),
+                initialValue: _serviceTrack,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Service track'),
+                items: [
+                  for (final track in UserProfile.serviceTracks)
+                    DropdownMenuItem(value: track, child: Text(track)),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _serviceTrack = v);
+                },
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _transitionYearCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Target graduation / transition year',
+                        hintText: 'e.g., 2027',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 96,
+                    child: TextField(
+                      controller: _ageCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Age'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _goalsCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Career & college goals',
+                  hintText: 'e.g., Computer Science, Nursing, Skilled Trades...',
+                ),
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -168,27 +228,21 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                       controller: _pronounsCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Pronouns',
-                        hintText: 'e.g., they/them',
+                        hintText: 'e.g., she/her',
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: TextField(
-                      controller: _phoneCtrl,
-                      decoration: const InputDecoration(labelText: 'Mobile phone'),
+                    child: TextFormField(
+                      initialValue: user.email,
+                      readOnly: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Account email',
+                      ),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                initialValue: user.email,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'Account email',
-                  prefixIcon: Icon(Icons.mail_outline),
-                ),
               ),
               const SizedBox(height: 12),
               Align(
@@ -199,19 +253,63 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                       firstName: _firstNameCtrl.text.trim(),
                       lastName: _lastNameCtrl.text.trim(),
                       pronouns: _pronounsCtrl.text.trim(),
-                      phone: _phoneCtrl.text.trim(),
+                      age: int.tryParse(_ageCtrl.text.trim()),
+                      serviceTrack: _serviceTrack,
+                      targetTransitionYear: _transitionYearCtrl.text.trim(),
+                      careerCollegeGoals: _goalsCtrl.text.trim(),
                     );
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Profile details saved.')),
+                      const SnackBar(content: Text('Profile & goals saved.')),
                     );
                   },
                   icon: const Icon(Icons.check, size: 18),
-                  label: const Text('Save Contact Info'),
+                  label: const Text('Save Profile'),
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Account Security & MFA', style: theme.textTheme.titleMedium),
+              Text(
+                'Shared-Device & Account Security',
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: 10),
+              TspCard(
+                color: AppColors.warning.withAlpha(18),
+                borderColor: AppColors.warning.withAlpha(75),
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.laptop_chromebook,
+                          size: 20,
+                          color: AppColors.warning,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Shared Chromebook & Offline Cache',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Keep offline caching OFF on school, library, or shared devices so your logged reflections are not retained in browser storage.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Enable offline Firestore cache'),
+                      value: user.offlinePersistenceEnabled,
+                      onChanged: state.setOfflinePersistence,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
               TspCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -224,9 +322,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                         Expanded(
                           child: Text(
                             'Two-Factor Authentication (MFA)',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: theme.textTheme.titleSmall,
                           ),
                         ),
                         StatusPill(
@@ -236,11 +332,6 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                           compact: true,
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Protect your time logs, reflections, and personal pathway docs with SMS or Authenticator verification via Firebase Auth.',
-                      style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
                     SwitchListTile.adaptive(
@@ -284,7 +375,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Optional Cohort Demographics',
+                      'Optional Privacy Demographics',
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
@@ -304,22 +395,9 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.privacy_tip_outlined,
-                          color: AppColors.secondary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Privacy Promise: Demographic fields are strictly optional and used only in de-identified, aggregated grant reports to expand equitable access for youth ages 16–24. Partner sites never see individual demographic answers.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'Strictly optional and used only in de-identified, aggregated summaries to understand equitable youth access (ages 16–24).',
+                      style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
@@ -371,7 +449,24 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => TspUrls.openExternal(TspUrls.privacy),
+                    icon: const Icon(Icons.open_in_new, size: 15),
+                    label: const Text('Privacy Policy'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => TspUrls.openExternal(TspUrls.terms),
+                    icon: const Icon(Icons.open_in_new, size: 15),
+                    label: const Text('Terms of Use'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.danger,
@@ -382,7 +477,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                   await state.signOut();
                 },
                 icon: const Icon(Icons.logout, size: 18),
-                label: const Text('Sign Out / Switch Demo Account'),
+                label: const Text('Sign Out / Exit Demo'),
               ),
             ],
           ),

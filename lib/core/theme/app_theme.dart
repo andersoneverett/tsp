@@ -3,20 +3,22 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  // Youth-forward modern palette (Indigo + Teal + Coral on crisp Slate)
-  static const Color primary = Color(0xFF4F46E5);
-  static const Color primaryLight = Color(0xFF818CF8);
+  // Harmonized with teenserviceproject.org (#4AA1F2, #0F172A, #F4F1EA)
+  static const Color brandBlue = Color(0xFF4AA1F2);
+  static const Color primary = Color(0xFF257FD6);
+  static const Color primaryLight = Color(0xFF60B2F8);
   static const Color secondary = Color(0xFF0D9488);
   static const Color secondaryLight = Color(0xFF2DD4BF);
   static const Color tertiary = Color(0xFFF97316);
   static const Color tertiaryLight = Color(0xFFFB923C);
 
+  static const Color warmPaper = Color(0xFFF4F1EA);
   static const Color lightBackground = Color(0xFFF8FAFC);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightSurfaceVariant = Color(0xFFF1F5F9);
-  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color lightBorder = Color(0xFFCBD5E1);
   static const Color lightText = Color(0xFF0F172A);
-  static const Color lightMuted = Color(0xFF64748B);
+  static const Color lightMuted = Color(0xFF475569);
 
   static const Color darkBackground = Color(0xFF0B1120);
   static const Color darkSurface = Color(0xFF131C31);
@@ -64,11 +66,11 @@ class AppTheme {
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: AppColors.lightSurface,
-        indicatorColor: AppColors.primary.withAlpha(28),
+        indicatorColor: AppColors.brandBlue.withAlpha(42),
         selectedIconTheme: const IconThemeData(color: AppColors.primary),
         selectedLabelTextStyle: const TextStyle(
           color: AppColors.primary,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
         unselectedLabelTextStyle: const TextStyle(
@@ -79,12 +81,12 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
-        indicatorColor: AppColors.primary.withAlpha(28),
+        indicatorColor: AppColors.brandBlue.withAlpha(42),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 11,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? AppColors.primary : AppColors.lightMuted,
           );
         }),
@@ -117,7 +119,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -180,7 +182,7 @@ class AppTheme {
         selectedIconTheme: const IconThemeData(color: AppColors.primaryLight),
         selectedLabelTextStyle: const TextStyle(
           color: AppColors.primaryLight,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
         unselectedLabelTextStyle: const TextStyle(
@@ -196,7 +198,7 @@ class AppTheme {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 11,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? AppColors.primaryLight : AppColors.darkMuted,
           );
         }),
@@ -232,7 +234,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -268,7 +270,7 @@ class AppTheme {
     return TextTheme(
       headlineMedium: TextStyle(
         fontSize: 26,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
         letterSpacing: -0.6,
         color: baseColor,
       ),
@@ -286,7 +288,7 @@ class AppTheme {
       ),
       titleMedium: TextStyle(
         fontSize: 15,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: baseColor,
       ),
       titleSmall: TextStyle(

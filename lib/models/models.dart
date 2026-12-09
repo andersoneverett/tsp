@@ -1,6 +1,5 @@
-export 'announcement.dart';
-export 'learning_module.dart';
-export 'monthly_reflection.dart';
-export 'placement.dart';
-export 'time_log.dart';
+export 'career_artifact.dart';
+export 'concept_card.dart';
+export 'milestone_checkin.dart';
+export 'service_project.dart';
 export 'user_profile.dart';
