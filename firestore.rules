@@ -18,7 +18,7 @@ rules_version = '2';
 //   - targetTransitionYear: string (optional, <= 20 chars)
 //   - careerCollegeGoals: string (optional, <= 500 chars)
 //   - mfaEnabled: bool (optional)
-//   - offlinePersistenceEnabled: bool (required)
+//   - offlinePersistenceEnabled: bool (optional, backward-compatible with existing docs)
 //   - demographicCompleted: bool (optional)
 //   - demographicSummary: string | null (optional, <= 200 chars)
 //
@@ -66,7 +66,7 @@ rules_version = '2';
 //   - commonAppSummary: string (optional, <= 300 chars)
 //   - content: string (required, <= 20000 chars)
 //   - updatedAt: timestamp (required)
-//   - isAiAssisted: bool (required)
+//   - isAiAssisted: bool (optional, backward-compatible with existing docs)
 //
 // ===============================================================
 
@@ -147,8 +147,7 @@ service cloud.firestore {
           'firstName',
           'lastName',
           'email',
-          'serviceTrack',
-          'offlinePersistenceEnabled'
+          'serviceTrack'
         ]) &&
         isValidString(data.firstName, 0, 100) &&
         isValidString(data.lastName, 0, 100) &&
@@ -160,7 +159,7 @@ service cloud.firestore {
         isOptionalString(data, 'targetTransitionYear', 20) &&
         isOptionalString(data, 'careerCollegeGoals', 500) &&
         (!('mfaEnabled' in data) || data.mfaEnabled is bool) &&
-        data.offlinePersistenceEnabled is bool &&
+        (!('offlinePersistenceEnabled' in data) || data.offlinePersistenceEnabled is bool) &&
         (!('demographicCompleted' in data) || data.demographicCompleted is bool) &&
         isOptionalNullableString(data, 'demographicSummary', 200);
     }
@@ -272,8 +271,7 @@ service cloud.firestore {
           'type',
           'title',
           'content',
-          'updatedAt',
-          'isAiAssisted'
+          'updatedAt'
         ]) &&
         isValidString(data.userId, 1, 128) &&
         isValidString(data.projectId, 0, 120) &&
@@ -282,7 +280,7 @@ service cloud.firestore {
         isOptionalString(data, 'commonAppSummary', 300) &&
         isValidString(data.content, 0, 20000) &&
         data.updatedAt is timestamp &&
-        data.isAiAssisted is bool;
+        (!('isAiAssisted' in data) || data.isAiAssisted is bool);
     }
 
     // ===============================================================

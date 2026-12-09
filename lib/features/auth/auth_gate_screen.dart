@@ -5,7 +5,6 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/external_links.dart';
 import '../../core/widgets/tsp_card.dart';
-import '../../services/seed_data.dart';
 
 class AuthGateScreen extends StatefulWidget {
   const AuthGateScreen({super.key});
@@ -48,7 +47,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
             ? 'TSP'
             : _firstNameCtrl.text.trim(),
         lastName: _lastNameCtrl.text.trim().isEmpty
-            ? 'Participant'
+            ? 'Student'
             : _lastNameCtrl.text.trim(),
         email: email,
         password: password,
@@ -67,417 +66,234 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
     final state = AppStateScope.of(context);
     final theme = Theme.of(context);
 
-    final firebaseAuthCard = TspCard(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.brandBlue,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.lightText,
-                    width: 2.5,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.lightText,
-                      offset: Offset(3, 3),
-                      blurRadius: 0,
-                    ),
-                  ],
-                ),
-                child: const Text(
-                  'tsp',
-                  style: TextStyle(
-                    fontFamily: 'Carter One',
-                    color: AppColors.lightText,
-                    fontSize: 18,
-                    height: 1.1,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  _isRegisterMode
-                      ? 'Create Youth Account'
-                      : 'Sign In to TSP Youth Portal',
-                  style: theme.textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Toggle Light/Dark Theme',
-                onPressed: state.toggleThemeMode,
-                icon: Icon(
-                  state.themeMode == ThemeMode.dark
-                      ? Icons.light_mode_outlined
-                      : Icons.dark_mode_outlined,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Google Sign-In
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: state.isAuthLoading
-                  ? null
-                  : () async {
-                      final ok = await state.signInWithGoogle();
-                      if (ok && context.mounted) {
-                        context.go('/home');
-                      }
-                    },
-              icon: const Icon(Icons.login_rounded, size: 18),
-              label: const Text('Continue with Google'),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('Email Sign In')),
-              ButtonSegment(
-                value: true,
-                label: Text('Create Account'),
-              ),
-            ],
-            selected: {_isRegisterMode},
-            onSelectionChanged: (v) {
-              setState(() => _isRegisterMode = v.first);
-            },
-          ),
-          const SizedBox(height: 14),
-          if (_isRegisterMode) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _firstNameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'First name',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _lastNameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Last name',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-          TextField(
-            controller: _emailCtrl,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email address',
-              prefixIcon: Icon(Icons.email_outlined),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _passwordCtrl,
-            obscureText: _obscurePassword,
-            decoration: InputDecoration(
-              labelText: 'Password',
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                onPressed: () {
-                  setState(() => _obscurePassword = !_obscurePassword);
-                },
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-              ),
-            ),
-          ),
-          if (state.authError != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              state.authError!,
-              style: const TextStyle(
-                color: AppColors.danger,
-                fontSize: 12.5,
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: state.isAuthLoading ? null : () => _submitAuth(state),
-              child: state.isAuthLoading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.lightText,
-                      ),
-                    )
-                  : Text(
-                      _isRegisterMode
-                          ? 'Create Account with Email'
-                          : 'Sign In with Email',
-                    ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Shared-device Chromebook safeguard
-          TspCard(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            color: AppColors.civicGold.withAlpha(42),
-            borderRadius: 12,
-            child: SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: const Text(
-                'Save drafts offline on this device',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              subtitle: const Text(
-                'Shared-device warning: Leave OFF on school or library Chromebooks so private reflections are not kept on this browser.',
-                style: TextStyle(fontSize: 11.5),
-              ),
-              value: state.offlinePersistenceEnabled,
-              onChanged: (enabled) async {
-                final applied = await state.setOfflinePersistence(enabled);
-                if (!context.mounted) return;
-                if (!applied && state.isFirebaseConfigured) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Preference saved. Refresh the page before signing in for offline storage changes to apply.',
-                      ),
-                    ),
-                  );
-                }
-              },
-            ),
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            children: [
-              TextButton(
-                onPressed: () => TspUrls.openExternal(TspUrls.privacy),
-                child: const Text('Privacy Policy'),
-              ),
-              TextButton(
-                onPressed: () => TspUrls.openExternal(TspUrls.terms),
-                child: const Text('Terms of Use'),
-              ),
-              TextButton(
-                onPressed: () => TspUrls.openExternal(TspUrls.home),
-                child: const Text('teenserviceproject.org'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    final previewCard = TspCard(
-      padding: const EdgeInsets.all(28),
-      color: AppColors.brandBlue.withAlpha(32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.civicGold,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: AppColors.lightText, width: 1.5),
-            ),
-            child: const Text(
-              'YOUTH AGES 16–24 • FREE CIVIC PORTAL',
-              style: TextStyle(
-                color: AppColors.lightText,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            'Teen Service Project',
-            style: theme.textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Turn your service-learning, bridge year, or paid service year into verified outcomes: Scope & Ideate → Milestone Check-Ins → Resume & College Artifacts.',
-            style: theme.textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: theme.brightness == Brightness.light
-                    ? AppColors.lightText
-                    : theme.dividerColor,
-                width: theme.brightness == Brightness.light ? 2 : 1,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.play_circle_outline_rounded,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Try Interactive Preview (Demo Mode)',
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Not ready to create an account? Explore realistic sample service tracks with pre-filled Concept Cards, check-ins, and career artifacts:',
-                  style: theme.textTheme.bodySmall,
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      state.enterDemoMode(persona: DemoPersona.highSchool);
-                      context.go('/home');
-                    },
-                    icon: const Icon(Icons.school_outlined),
-                    label: const Text(
-                      'Demo: 17yo High School Service-Learning',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      state.enterDemoMode(persona: DemoPersona.bridgeYear);
-                      context.go('/home');
-                    },
-                    icon: const Icon(Icons.explore_outlined),
-                    label: const Text(
-                      'Demo: 19yo Bridge / Gap Year',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _FeatureTag('Asset Mapping'),
-              _FeatureTag('Design Thinking'),
-              _FeatureTag('Stakeholder Listening'),
-              _FeatureTag('Impact Reflection'),
-              _FeatureTag('Common App & Resume'),
-            ],
-          ),
-        ],
-      ),
-    );
-
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1040),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 820;
-
-                  if (isWide) {
-                    return Row(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TspCard(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(flex: 11, child: firebaseAuthCard),
-                        const SizedBox(width: 24),
-                        Expanded(flex: 9, child: previewCard),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.brandBlue,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: AppColors.lightText,
+                                  width: 2.5,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: AppColors.lightText,
+                                    offset: Offset(3, 3),
+                                    blurRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: const Text(
+                                'tsp',
+                                style: TextStyle(
+                                  fontFamily: 'Carter One',
+                                  color: AppColors.lightText,
+                                  fontSize: 18,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _isRegisterMode
+                                    ? 'Create Student Account'
+                                    : 'Sign In to TSP Workspace',
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'High school service-learning workspace: scope community projects, log milestone check-ins, and build college & career artifacts.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Google Sign-In
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: state.isAuthLoading
+                                ? null
+                                : () async {
+                                    final ok = await state.signInWithGoogle();
+                                    if (ok && context.mounted) {
+                                      context.go('/home');
+                                    }
+                                  },
+                            icon: const Icon(Icons.login_rounded, size: 18),
+                            label: const Text('Continue with Google'),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+
+                        SegmentedButton<bool>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(
+                              value: false,
+                              label: Text('Email Sign In'),
+                            ),
+                            ButtonSegment(
+                              value: true,
+                              label: Text('Create Account'),
+                            ),
+                          ],
+                          selected: {_isRegisterMode},
+                          onSelectionChanged: (v) {
+                            setState(() => _isRegisterMode = v.first);
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        if (_isRegisterMode) ...[
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _firstNameCtrl,
+                                  decoration: const InputDecoration(
+                                    labelText: 'First name',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: TextField(
+                                  controller: _lastNameCtrl,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Last name',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        TextField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email address',
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _passwordCtrl,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                );
+                              },
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (state.authError != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            state.authError!,
+                            style: const TextStyle(
+                              color: AppColors.danger,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: state.isAuthLoading
+                                ? null
+                                : () => _submitAuth(state),
+                            child: state.isAuthLoading
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.lightText,
+                                    ),
+                                  )
+                                : Text(
+                                    _isRegisterMode
+                                        ? 'Create Account with Email'
+                                        : 'Sign In with Email',
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            TextButton(
+                              onPressed: () =>
+                                  TspUrls.openExternal(TspUrls.privacy),
+                              child: const Text('Privacy Policy'),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  TspUrls.openExternal(TspUrls.terms),
+                              child: const Text('Terms of Use'),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  TspUrls.openExternal(TspUrls.home),
+                              child: const Text('teenserviceproject.org'),
+                            ),
+                          ],
+                        ),
                       ],
-                    );
-                  }
-                  return Column(
-                    children: [
-                      firebaseAuthCard,
-                      const SizedBox(height: 20),
-                      previewCard,
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextButton(
+                    onPressed: () {
+                      state.enterDemoMode();
+                      context.go('/home');
+                    },
+                    child: const Text(
+                      'Educator or reviewer? Preview sample high school workspace',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FeatureTag extends StatelessWidget {
-  const _FeatureTag(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: theme.brightness == Brightness.light
-              ? AppColors.lightText
-              : theme.dividerColor,
-          width: 1.5,
-        ),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }

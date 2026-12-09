@@ -1,44 +1,41 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/models.dart';
-import '../../services/ai_copilot_service.dart';
+import '../../services/artifact_builder_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/seed_data.dart';
-import '../../services/storage_service.dart';
 
 class AppState extends ChangeNotifier {
   AppState({
     AuthService? authService,
     FirestoreService? firestoreService,
-    StorageService? storageService,
-    AiCopilotService? copilotService,
+    ArtifactBuilderService? artifactBuilder,
   })  : _authService = authService ?? AuthService(),
         _firestoreService = firestoreService ?? FirestoreService(),
-        _storageService = storageService ?? StorageService(),
-        _copilotService = copilotService ?? AiCopilotService() {
-    _loadSeedData(DemoPersona.highSchool);
+        _artifactBuilder = artifactBuilder ?? const ArtifactBuilderService() {
+    _loadSeedData();
     _initAuthListener();
   }
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
-  final StorageService _storageService;
-  final AiCopilotService _copilotService;
+  final ArtifactBuilderService _artifactBuilder;
   StreamSubscription<User?>? _authSub;
 
   bool _isSignedIn = false;
   bool _isDemoMode = true;
   bool _isAuthLoading = false;
-  bool _isGeneratingArtifact = false;
-  bool _offlinePersistenceEnabled = false;
   String? _authError;
-  ThemeMode _themeMode = ThemeMode.light;
-  DemoPersona _demoPersona = DemoPersona.highSchool;
+
+  UserProfile _currentUser = SeedData.highSchoolSample().profile;
+  List<ServiceProject> _projects = [];
+  List<MilestoneCheckIn> _checkIns = [];
+  List<CareerArtifactDraft> _artifacts = [];
+  String _selectedProjectId = '';
 
   void _initAuthListener() {
     if (!_authService.isFirebaseReady) return;
@@ -49,7 +46,6 @@ class AppState extends ChangeNotifier {
         }
       } else if (_isSignedIn && !_isDemoMode) {
         _isSignedIn = false;
-        _isCopilotOpen = false;
         _authError = null;
         notifyListeners();
       }
@@ -80,38 +76,17 @@ class AppState extends ChangeNotifier {
     super.dispose();
   }
 
-  UserProfile _currentUser = SeedData.bundleFor(DemoPersona.highSchool).profile;
-  List<ServiceProject> _projects = [];
-  List<MilestoneCheckIn> _checkIns = [];
-  List<CareerArtifactDraft> _artifacts = [];
-  String _selectedProjectId = '';
-
-  bool _isCopilotOpen = false;
-  bool _isCopilotLoading = false;
-  final List<CopilotMessage> _copilotMessages = [];
-
   // Getters
   bool get isSignedIn => _isSignedIn;
   bool get isDemoMode => _isDemoMode;
   bool get isFirebaseConfigured => _authService.isFirebaseReady;
   bool get isAuthLoading => _isAuthLoading;
-  bool get isGeneratingArtifact => _isGeneratingArtifact;
   String? get authError => _authError;
-  ThemeMode get themeMode => _themeMode;
-  DemoPersona get demoPersona => _demoPersona;
   UserProfile get currentUser => _currentUser;
-  bool get offlinePersistenceEnabled => _offlinePersistenceEnabled;
-  String? get lastAiNotice => _copilotService.lastFallbackNotice;
 
   List<ServiceProject> get projects => List.unmodifiable(_projects);
   List<MilestoneCheckIn> get checkIns => List.unmodifiable(_checkIns);
   List<CareerArtifactDraft> get artifacts => List.unmodifiable(_artifacts);
-
-  bool get isCopilotOpen => _isCopilotOpen;
-  bool get isCopilotLoading => _isCopilotLoading;
-  bool get isLiveAiActive => !_isDemoMode && _copilotService.isLiveAiAvailable;
-  List<CopilotMessage> get copilotMessages =>
-      List.unmodifiable(_copilotMessages);
 
   ServiceProject? get activeProject {
     if (_projects.isEmpty) return null;
@@ -158,66 +133,21 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  void _loadSeedData(DemoPersona persona) {
-    _demoPersona = persona;
-    final bundle = SeedData.bundleFor(persona);
+  void _loadSeedData() {
+    final bundle = SeedData.highSchoolSample();
     _currentUser = bundle.profile;
     _projects = bundle.projects;
     _checkIns = bundle.checkIns;
     _artifacts = bundle.artifacts;
     _selectedProjectId = _projects.isNotEmpty ? _projects.first.id : '';
-    _seedInitialCopilotGreeting();
   }
 
-  void _seedInitialCopilotGreeting() {
-    final proj = activeProject;
-    _copilotMessages
-      ..clear()
-      ..add(
-        CopilotMessage(
-          id: 'msg-welcome',
-          isUser: false,
-          timestamp: DateTime.now(),
-          text:
-              'Hey ${_currentUser.firstName}! I’m your TSP Writing & Artifact Coach. '
-              '${proj != null ? 'Active project: "${proj.title}". ' : ''}'
-              'Generate Resume Bullets, Common App / Essay drafts, or a Verified Civic Portfolio directly from your logged scope, Concept Cards, and check-ins.',
-        ),
-      );
-  }
-
-  void toggleThemeMode() {
-    _themeMode =
-        _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
-    notifyListeners();
-  }
-
-  void enterDemoMode({DemoPersona persona = DemoPersona.highSchool}) {
+  void enterDemoMode() {
     _isDemoMode = true;
     _isSignedIn = true;
     _authError = null;
-    _loadSeedData(persona);
+    _loadSeedData();
     notifyListeners();
-  }
-
-  void switchDemoPersona(DemoPersona persona) {
-    if (!_isDemoMode || _demoPersona == persona) return;
-    _loadSeedData(persona);
-    notifyListeners();
-  }
-
-  Future<bool> setOfflinePersistence(bool enabled) async {
-    _offlinePersistenceEnabled = enabled;
-    _currentUser = _currentUser.copyWith(offlinePersistenceEnabled: enabled);
-    var appliedNow = true;
-    if (_firestoreService.isFirebaseReady) {
-      appliedNow = await _firestoreService.configureOfflinePersistence(enabled);
-    }
-    if (!_isDemoMode && _isSignedIn) {
-      await _firestoreService.saveUserProfile(_currentUser);
-    }
-    notifyListeners();
-    return appliedNow;
   }
 
   Future<bool> signInWithEmail({
@@ -248,15 +178,9 @@ class AppState extends ChangeNotifier {
       );
       _isDemoMode = false;
       _isSignedIn = true;
-      _currentUser = profile.copyWith(
-        offlinePersistenceEnabled: _currentUser.offlinePersistenceEnabled,
-      );
-      _firestoreService.configureOfflinePersistence(
-        _currentUser.offlinePersistenceEnabled,
-      );
+      _currentUser = profile;
       await _firestoreService.saveUserProfile(_currentUser);
       await _hydrateFromFirestore(_currentUser);
-      _seedInitialCopilotGreeting();
     });
   }
 
@@ -287,17 +211,12 @@ class AppState extends ChangeNotifier {
   Future<void> _finishLiveSignIn(UserProfile profile) async {
     _isDemoMode = false;
     _isSignedIn = true;
-    final desiredOffline = _offlinePersistenceEnabled;
-    await _firestoreService.configureOfflinePersistence(desiredOffline);
     final stored = await _firestoreService.fetchUserProfile(profile.id);
-    _currentUser = (stored ?? profile).copyWith(
-      offlinePersistenceEnabled: desiredOffline,
-    );
+    _currentUser = stored ?? profile;
     if (stored == null) {
       await _firestoreService.saveUserProfile(_currentUser);
     }
     await _hydrateFromFirestore(_currentUser);
-    _seedInitialCopilotGreeting();
   }
 
   Future<void> _hydrateFromFirestore(UserProfile profile) async {
@@ -326,7 +245,6 @@ class AppState extends ChangeNotifier {
       await _authService.signOut();
     }
     _isSignedIn = false;
-    _isCopilotOpen = false;
     _authError = null;
     notifyListeners();
   }
@@ -435,19 +353,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<CheckInAttachment> uploadCheckInMedia({
-    required String fileName,
-    required Uint8List bytes,
-    required String contentType,
-  }) async {
-    return _storageService.uploadCheckInMedia(
-      userId: _currentUser.id,
-      fileName: fileName,
-      bytes: bytes,
-      contentType: contentType,
-    );
-  }
-
   void saveArtifact(CareerArtifactDraft draft) {
     final stamped = draft.copyWith(updatedAt: DateTime.now());
     final exists = _artifacts.any((a) => a.id == stamped.id);
@@ -465,139 +370,64 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<CareerArtifactDraft> generateArtifact(
-    String type, {
-    bool useAi = true,
-  }) async {
+  CareerArtifactDraft buildArtifact(String type) {
     final project = activeProject;
     final projectCheckIns = project != null
         ? checkInsForProject(project.id)
         : _checkIns;
 
-    _isGeneratingArtifact = true;
-    notifyListeners();
+    String title = 'Verified High School Service Summary';
+    String commonAppSummary = '';
+    String content = '';
 
-    try {
-      String title = 'Verified Civic Portfolio Summary';
-      String commonAppSummary = '';
-      String content = '';
-
-      if (type == 'resume_bullets') {
-        title = 'Service-to-Career Resume Bullets';
-        content = await _copilotService.generateResumeBullets(
-          user: _currentUser,
-          project: project,
-          checkIns: projectCheckIns,
-          forceDemoFallback: _isDemoMode || !useAi,
-        );
-      } else if (type == 'college_essay') {
-        title = 'Common App Activity & Supplemental Narrative';
-        final generated = await _copilotService.generateCollegeEssayDraft(
-          user: _currentUser,
-          project: project,
-          checkIns: projectCheckIns,
-          forceDemoFallback: _isDemoMode || !useAi,
-        );
-        commonAppSummary = generated.commonAppSummary;
-        content = generated.essayDraft;
-      } else {
-        content = await _copilotService.generateVerifiedPortfolioSummary(
-          user: _currentUser,
-          project: project,
-          checkIns: projectCheckIns,
-        );
-      }
-
-      final existing = artifactByType(type, projectId: project?.id);
-      final draft = (existing ??
-              CareerArtifactDraft(
-                id: 'art-${project?.id ?? 'default'}-$type',
-                userId: _currentUser.id,
-                projectId: project?.id ?? '',
-                type: type,
-                title: title,
-                commonAppSummary: commonAppSummary,
-                content: content,
-                updatedAt: DateTime.now(),
-              ))
-          .copyWith(
-        title: title,
-        commonAppSummary: commonAppSummary.isNotEmpty
-            ? commonAppSummary
-            : existing?.commonAppSummary ?? '',
-        content: content,
-        updatedAt: DateTime.now(),
-        isAiAssisted: useAi,
+    if (type == 'resume_bullets') {
+      title = 'Service-to-Career Resume Bullets';
+      content = _artifactBuilder.buildResumeBullets(
+        _currentUser,
+        project,
+        projectCheckIns,
       );
-      saveArtifact(draft);
-      return draft;
-    } finally {
-      _isGeneratingArtifact = false;
-      notifyListeners();
+    } else if (type == 'college_essay') {
+      title = 'Common App Activity & Reflection Outline';
+      final scaffold = _artifactBuilder.buildCommonAppAndEssayScaffold(
+        _currentUser,
+        project,
+        projectCheckIns,
+      );
+      commonAppSummary = scaffold.commonApp150;
+      content = scaffold.essayScaffold;
+    } else {
+      content = _artifactBuilder.buildVerifiedPortfolioSummary(
+        _currentUser,
+        project,
+        projectCheckIns,
+      );
     }
-  }
 
-  void toggleCopilot() {
-    _isCopilotOpen = !_isCopilotOpen;
-    notifyListeners();
-  }
-
-  void closeCopilot() {
-    if (!_isCopilotOpen) return;
-    _isCopilotOpen = false;
-    notifyListeners();
-  }
-
-  Future<void> openCopilotWithPrompt(String prompt) async {
-    _isCopilotOpen = true;
-    notifyListeners();
-    await sendCopilotMessage(prompt);
-  }
-
-  Future<void> sendCopilotMessage(String prompt) async {
-    final trimmed = prompt.trim();
-    if (trimmed.isEmpty) return;
-
-    _copilotMessages.add(
-      CopilotMessage(
-        id: 'u-${DateTime.now().microsecondsSinceEpoch}',
-        isUser: true,
-        text: trimmed,
-        timestamp: DateTime.now(),
-      ),
+    final existing = artifactByType(type, projectId: project?.id);
+    final draft = (existing ??
+            CareerArtifactDraft(
+              id: 'art-${project?.id ?? 'default'}-$type',
+              userId: _currentUser.id,
+              projectId: project?.id ?? '',
+              type: type,
+              title: title,
+              commonAppSummary: commonAppSummary,
+              content: content,
+              updatedAt: DateTime.now(),
+              isAiAssisted: false,
+            ))
+        .copyWith(
+      title: title,
+      commonAppSummary: commonAppSummary.isNotEmpty
+          ? commonAppSummary
+          : existing?.commonAppSummary ?? '',
+      content: content,
+      updatedAt: DateTime.now(),
+      isAiAssisted: false,
     );
-    _isCopilotLoading = true;
-    notifyListeners();
-
-    final project = activeProject;
-    final projectCheckIns = project != null
-        ? checkInsForProject(project.id)
-        : _checkIns;
-
-    final reply = await _copilotService.generateCoachingReply(
-      userPrompt: trimmed,
-      user: _currentUser,
-      project: project,
-      checkIns: projectCheckIns,
-      forceDemoFallback: _isDemoMode,
-    );
-
-    _copilotMessages.add(
-      CopilotMessage(
-        id: 'a-${DateTime.now().microsecondsSinceEpoch}',
-        isUser: false,
-        text: reply,
-        isDraft: reply.contains('Draft'),
-        timestamp: DateTime.now(),
-      ),
-    );
-    _isCopilotLoading = false;
-    notifyListeners();
-  }
-
-  void clearCopilotHistory() {
-    _seedInitialCopilotGreeting();
-    notifyListeners();
+    saveArtifact(draft);
+    return draft;
   }
 }
 

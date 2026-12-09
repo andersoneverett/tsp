@@ -196,8 +196,8 @@ class ServiceProject {
       title: (data['title'] as String?) ?? '',
       communityNeed: (data['communityNeed'] as String?) ?? '',
       partnerOrg: (data['partnerOrg'] as String?) ?? '',
-      serviceTrack:
-          (data['serviceTrack'] as String?) ?? 'High School Service-Learning',
+      serviceTrack: (data['serviceTrack'] as String?) ??
+          'High School Graduation Requirement',
       startDate: parseFirestoreDate(data['startDate']),
       endDate: parseFirestoreDate(data['endDate']),
       targetHours: toDoubleValue(data['targetHours'], fallback: 60),

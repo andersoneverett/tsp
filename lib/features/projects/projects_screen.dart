@@ -76,14 +76,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1160),
+          constraints: const BoxConstraints(maxWidth: 1080),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Stage 1 Header
               TspCard(
-                color: AppColors.brandBlue.withAlpha(18),
-                borderColor: AppColors.brandBlue.withAlpha(80),
+                color: const Color(0xFFEFF7FF),
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -201,9 +200,49 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 16),
 
-              if (filtered.isEmpty)
-                const TspCard(
-                  child: Text('No projects match the active filters.'),
+              if (state.projects.isEmpty)
+                TspCard(
+                  color: AppColors.warmPaper,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Start Your First High School Service Project',
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Define the local community need you want to address, pick a community partner, and track Asset Mapping & Design Thinking in one place.',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        onPressed: () => _createProjectDialog(context, state),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Create Your First Project'),
+                      ),
+                    ],
+                  ),
+                )
+              else if (filtered.isEmpty)
+                TspCard(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 10,
+                    children: [
+                      const Text('No projects match the active search or status filter.'),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          setState(() => _statusFilter = 'all');
+                        },
+                        icon: const Icon(Icons.refresh, size: 17),
+                        label: const Text('Reset Filters'),
+                      ),
+                    ],
+                  ),
                 )
               else
                 for (final project in filtered) ...[

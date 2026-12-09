@@ -47,17 +47,33 @@ class CheckInsScreen extends StatelessWidget {
 
     if (project == null) {
       return Center(
-        child: TspCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Create a Service Project first to log check-ins.'),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => context.go('/projects'),
-                child: const Text('Go to Scope & Ideate'),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: TspCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'No Active Service Project Yet',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Create your first high school service project in Scope & Ideate before logging Milestone Check-Ins.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => context.go('/projects'),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Create Your First Project'),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );
@@ -76,7 +92,7 @@ class CheckInsScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1160),
+          constraints: const BoxConstraints(maxWidth: 1080),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -249,9 +265,28 @@ class CheckInsScreen extends StatelessWidget {
               const SizedBox(height: 12),
 
               if (checkIns.isEmpty)
-                const TspCard(
-                  child: Text(
-                    'No Milestone Check-Ins yet. Tap "Log Milestone Check-In" above to record your first session!',
+                TspCard(
+                  color: const Color(0xFFF7FBFF),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Log Your First Milestone Check-In',
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Track your service hours alongside a quick Stakeholder Listening note and Impact Reflection so every session builds toward your verified summary.',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        onPressed: () =>
+                            _logCheckInDialog(context, state, project),
+                        icon: const Icon(Icons.add_task, size: 18),
+                        label: const Text('Log Your First Check-In'),
+                      ),
+                    ],
                   ),
                 )
               else

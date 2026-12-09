@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/external_links.dart';
+import '../../core/utils/web_print.dart';
 import '../../core/widgets/concept_card_widget.dart';
 import '../../core/widgets/tsp_card.dart';
 import '../../models/models.dart';
@@ -19,17 +20,14 @@ class ArtifactsScreen extends StatefulWidget {
 class _ArtifactsScreenState extends State<ArtifactsScreen> {
   String _selectedType = 'resume_bullets';
 
-  Future<void> _generate(AppState state, {required bool useAi}) async {
-    await state.generateArtifact(_selectedType, useAi: useAi);
-    if (!mounted) return;
-    final notice = state.lastAiNotice;
+  void _buildFromLogs(AppState state, {required bool isRefresh}) {
+    state.buildArtifact(_selectedType);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          useAi
-              ? (notice ??
-                  'Generated editable draft from your project, Concept Cards & check-ins!')
-              : 'Refreshed from your latest logged records.',
+          isRefresh
+              ? 'Refreshed draft from your latest project, Concept Cards & check-ins.'
+              : 'Built editable draft from your logged project, Concept Cards & check-ins!',
         ),
       ),
     );
@@ -52,8 +50,8 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
           title: _selectedType == 'resume_bullets'
               ? 'Service-to-Career Resume Bullets'
               : _selectedType == 'college_essay'
-                  ? 'Common App Activity & Supplemental Narrative'
-                  : 'Verified Civic Portfolio Summary',
+                  ? 'Common App Activity & Reflection Outline'
+                  : 'Verified High School Service Summary',
           content: '',
           updatedAt: DateTime.now(),
         );
@@ -63,13 +61,12 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
       padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
+          constraints: const BoxConstraints(maxWidth: 1080),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TspCard(
-                color: AppColors.brandBlue.withAlpha(20),
-                borderColor: AppColors.brandBlue.withAlpha(90),
+                color: const Color(0xFFEFF7FF),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -78,12 +75,16 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.brandBlue.withAlpha(42),
+                            color: AppColors.brandBlue.withAlpha(70),
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.lightText,
+                              width: 1.8,
+                            ),
                           ),
                           child: const Icon(
                             Icons.description_outlined,
-                            color: AppColors.primary,
+                            color: AppColors.lightText,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -96,7 +97,7 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                                 style: theme.textTheme.headlineSmall,
                               ),
                               Text(
-                                'Synthesize your logged project scope, Concept Card responses, and Milestone Check-Ins into portable career and college materials.',
+                                'Translate your logged project scope, Concept Card responses, and Milestone Check-Ins into resume, Common App, and advisor-ready summaries.',
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -111,8 +112,8 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                       children: [
                         for (final tab in const [
                           ('resume_bullets', 'Resume Bullets'),
-                          ('college_essay', 'College & Scholarship Essay'),
-                          ('project_summary', 'Verified Civic Portfolio'),
+                          ('college_essay', 'Common App & Essay Outline'),
+                          ('project_summary', 'Verified Service Summary'),
                         ])
                           ChoiceChip(
                             label: Text(tab.$2),
@@ -140,17 +141,8 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                   '${activeArtifact.id}-${activeArtifact.updatedAt.millisecondsSinceEpoch}',
                 ),
                 artifact: activeArtifact,
-                isGenerating: state.isGeneratingArtifact,
-                onGenerateWithAi: () => _generate(state, useAi: true),
-                onRefreshFromLogs: () => _generate(state, useAi: false),
-                onOpenCopilotDrawer: () {
-                  final prompt = _selectedType == 'resume_bullets'
-                      ? 'Generate action-verb resume bullets from my logs'
-                      : _selectedType == 'college_essay'
-                          ? 'Draft Common App 150-char summary + essay'
-                          : 'Build my Verified Civic Portfolio summary';
-                  state.openCopilotWithPrompt(prompt);
-                },
+                onBuildDraft: () => _buildFromLogs(state, isRefresh: false),
+                onRefreshFromLogs: () => _buildFromLogs(state, isRefresh: true),
                 onSave: (commonApp, body) {
                   state.saveArtifact(
                     activeArtifact.copyWith(
@@ -181,7 +173,7 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Always review and verify generated bullets, hour totals, and essays before submitting.',
+                            'Always review, personalize, and verify hour totals and project details before submitting applications or advisor verification forms.',
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
@@ -218,18 +210,14 @@ class _ArtifactEditorCard extends StatefulWidget {
   const _ArtifactEditorCard({
     super.key,
     required this.artifact,
-    required this.isGenerating,
-    required this.onGenerateWithAi,
+    required this.onBuildDraft,
     required this.onRefreshFromLogs,
-    required this.onOpenCopilotDrawer,
     required this.onSave,
   });
 
   final CareerArtifactDraft artifact;
-  final bool isGenerating;
-  final VoidCallback onGenerateWithAi;
+  final VoidCallback onBuildDraft;
   final VoidCallback onRefreshFromLogs;
-  final VoidCallback onOpenCopilotDrawer;
   final void Function(String commonAppSummary, String content) onSave;
 
   @override
@@ -239,6 +227,8 @@ class _ArtifactEditorCard extends StatefulWidget {
 class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
   late TextEditingController _commonAppCtrl;
   late TextEditingController _bodyCtrl;
+  bool _writeFromScratch = false;
+  String? _copyConfirmation;
 
   @override
   void initState() {
@@ -256,11 +246,76 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
     super.dispose();
   }
 
+  Future<void> _copyText(String text, String confirmationLabel) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    setState(() => _copyConfirmation = confirmationLabel);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(confirmationLabel)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isEssay = widget.artifact.type == 'college_essay';
+    final isSummary = widget.artifact.type == 'project_summary';
     final charCount = _commonAppCtrl.text.length;
+    final hasContent = widget.artifact.content.trim().isNotEmpty ||
+        widget.artifact.commonAppSummary.trim().isNotEmpty;
+
+    if (!hasContent && !_writeFromScratch) {
+      return TspCard(
+        color: const Color(0xFFF7FBFF),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.civicGold,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: AppColors.lightText, width: 1.5),
+              ),
+              child: const Text(
+                'Editable Draft — Review & Personalize',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.lightText,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'No ${widget.artifact.typeLabel} Saved for This Project Yet',
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Assemble an editable starting draft strictly from your logged project milestones, Concept Card notes, and Milestone Check-Ins.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: widget.onBuildDraft,
+                  icon: const Icon(Icons.build_outlined, size: 17),
+                  label: const Text('Build Draft from Logs'),
+                ),
+                OutlinedButton(
+                  onPressed: () => setState(() => _writeFromScratch = true),
+                  child: const Text('Write from Scratch'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
 
     return TspCard(
       child: Column(
@@ -275,10 +330,32 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.civicGold.withAlpha(90),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppColors.lightText,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: const Text(
+                      'Editable Draft — Review & Personalize',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.lightText,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Text(widget.artifact.title, style: theme.textTheme.titleLarge),
                   Text(
-                    'Last updated ${DateFormat.yMMMd().add_jm().format(widget.artifact.updatedAt)}'
-                    '${widget.artifact.isAiAssisted ? ' • AI-Assisted Draft' : ''}',
+                    'Last updated ${DateFormat.yMMMd().add_jm().format(widget.artifact.updatedAt)}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -288,52 +365,88 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
                 runSpacing: 8,
                 children: [
                   FilledButton.icon(
-                    onPressed:
-                        widget.isGenerating ? null : widget.onGenerateWithAi,
-                    icon: const Icon(Icons.auto_awesome, size: 17),
-                    label: Text(
-                      widget.isGenerating
-                          ? 'Generating...'
-                          : widget.artifact.type == 'resume_bullets'
-                              ? 'Generate Resume Bullets'
-                              : widget.artifact.type == 'college_essay'
-                                  ? 'Generate College Essay Draft'
-                                  : 'Generate Civic Portfolio',
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: widget.onOpenCopilotDrawer,
-                    icon: const Icon(Icons.chat_bubble_outline, size: 17),
-                    label: const Text('Coach in Drawer'),
+                    onPressed: widget.onBuildDraft,
+                    icon: const Icon(Icons.build_outlined, size: 17),
+                    label: const Text('Build Draft from Logs'),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () {
                       final combined = isEssay && _commonAppCtrl.text.isNotEmpty
-                          ? 'Common App (150 chars):\n${_commonAppCtrl.text}\n\nNarrative:\n${_bodyCtrl.text}'
+                          ? 'Common App (150 chars):\n${_commonAppCtrl.text}\n\nReflection Outline:\n${_bodyCtrl.text}'
                           : _bodyCtrl.text;
-                      Clipboard.setData(ClipboardData(text: combined));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Copied artifact to clipboard!'),
-                        ),
-                      );
+                      final label = isEssay
+                          ? 'Copied Common App & reflection outline to clipboard!'
+                          : isSummary
+                              ? 'Copied Verified Service Summary to clipboard!'
+                              : 'Copied Resume Bullets to clipboard!';
+                      _copyText(combined, label);
                     },
                     icon: const Icon(Icons.copy_rounded, size: 17),
                     label: const Text('Copy'),
                   ),
+                  if (isSummary)
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        final printed = triggerBrowserPrint();
+                        if (!printed && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Print / Save PDF opens your browser print dialog in the web app.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.print_outlined, size: 17),
+                      label: const Text('Print / Save PDF'),
+                    ),
                 ],
               ),
             ],
           ),
+          if (_copyConfirmation != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFCCFBF1),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.lightText, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline,
+                    size: 17,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _copyConfirmation!,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.lightText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (isEssay) ...[
             const SizedBox(height: 16),
             Row(
               children: [
-                Text(
-                  'Common App Activity Description (150 chars max)',
-                  style: theme.textTheme.labelLarge,
+                Expanded(
+                  child: Text(
+                    'Common App Activity Description (150 chars max)',
+                    style: theme.textTheme.labelLarge,
+                  ),
                 ),
-                const Spacer(),
                 Text(
                   '$charCount / 150',
                   style: TextStyle(
@@ -343,6 +456,15 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
                         ? AppColors.danger
                         : AppColors.secondary,
                   ),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () => _copyText(
+                    _commonAppCtrl.text,
+                    'Copied Common App 150-char description!',
+                  ),
+                  icon: const Icon(Icons.copy_rounded, size: 15),
+                  label: const Text('Copy 150-char'),
                 ),
               ],
             ),
@@ -360,19 +482,20 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
           const SizedBox(height: 16),
           Text(
             isEssay
-                ? 'Supplemental / Personal Narrative Draft'
+                ? '4-Part Reflection & Essay Outline'
                 : widget.artifact.type == 'resume_bullets'
                     ? 'Action-Verb Resume Bullets'
-                    : 'Verified Portfolio Export Text',
+                    : 'Verified Service Summary Export Text',
             style: theme.textTheme.labelLarge,
           ),
           const SizedBox(height: 6),
           TextField(
             controller: _bodyCtrl,
-            maxLines: 11,
+            maxLines: 12,
             decoration: const InputDecoration(
               alignLabelWithHint: true,
-              hintText: 'Click Generate above to synthesize from your logs...',
+              hintText:
+                  'Click "Build Draft from Logs" above to assemble from your project & check-ins...',
             ),
           ),
           const SizedBox(height: 14),
@@ -381,7 +504,7 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
               OutlinedButton.icon(
                 onPressed: widget.onRefreshFromLogs,
                 icon: const Icon(Icons.sync, size: 17),
-                label: const Text('Refresh from My Logs'),
+                label: const Text('Refresh from Logs'),
               ),
               const Spacer(),
               FilledButton.icon(

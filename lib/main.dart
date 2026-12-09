@@ -63,8 +63,6 @@ class _TspAppState extends State<TspApp> {
             title: 'TSP — Teen Service Project',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: _appState.themeMode,
             routerConfig: _router,
           );
         },

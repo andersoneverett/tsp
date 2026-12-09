@@ -31,14 +31,13 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1160),
+          constraints: const BoxConstraints(maxWidth: 1080),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Youth Hero Card
               TspCard(
-                color: AppColors.brandBlue.withAlpha(22),
-                borderColor: AppColors.brandBlue.withAlpha(90),
+                color: const Color(0xFFEFF7FF),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final isNarrow = constraints.maxWidth < 660;
@@ -313,8 +312,9 @@ class _StageTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: theme.dividerColor),
+          color: AppColors.warmPaper,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.lightText, width: 1.5),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -142,7 +142,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                     Text(user.fullName, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 2),
                     Text(
-                      '${user.serviceTrack} • Class/Transition ${user.targetTransitionYear}',
+                      '${user.serviceTrack} • Class of ${user.targetTransitionYear}',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -162,7 +162,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Youth Track & Career Goals',
+                'High School Track & College Goals',
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 10),
@@ -204,7 +204,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                     child: TextField(
                       controller: _transitionYearCtrl,
                       decoration: const InputDecoration(
-                        labelText: 'Target graduation / transition year',
+                        labelText: 'Target graduation year',
                         hintText: 'e.g., 2027',
                       ),
                     ),
@@ -277,62 +277,10 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
               ),
               const SizedBox(height: 24),
               Text(
-                'Shared-Device & Account Security',
+                'Account Security',
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 10),
-              TspCard(
-                color: AppColors.civicGold.withAlpha(38),
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.laptop_chromebook,
-                          size: 20,
-                          color: AppColors.lightText,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Shared Chromebook & Offline Drafts',
-                            style: theme.textTheme.titleSmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Keep offline storage OFF on school, library, or shared devices so your logged reflections are not retained in browser storage.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Save drafts offline on this device'),
-                      value: state.offlinePersistenceEnabled,
-                      onChanged: (enabled) async {
-                        final applied =
-                            await state.setOfflinePersistence(enabled);
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              applied || !state.isFirebaseConfigured
-                                  ? (enabled
-                                      ? 'Offline drafts enabled on this device.'
-                                      : 'Offline drafts disabled and cleared on this device.')
-                                  : 'Preference saved. Sign out and refresh for browser offline storage changes to take effect.',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
               TspCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -400,7 +348,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Strictly optional and used only in de-identified, aggregated summaries to understand equitable youth access (ages 16–24).',
+                      'Strictly optional and used only in de-identified, aggregated summaries to understand high school access.',
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),
@@ -481,7 +429,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                   await state.signOut();
                 },
                 icon: const Icon(Icons.logout, size: 18),
-                label: const Text('Sign Out / Exit Demo'),
+                label: const Text('Sign Out / Exit Preview'),
               ),
             ],
           ),

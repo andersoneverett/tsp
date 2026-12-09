@@ -18,7 +18,6 @@ class ConceptCardDefinition {
   final String tagline;
   final String explainer;
   final List<ConceptPrompt> prompts;
-  final String aiCoachPrompt;
 
   const ConceptCardDefinition({
     required this.id,
@@ -28,7 +27,6 @@ class ConceptCardDefinition {
     required this.tagline,
     required this.explainer,
     required this.prompts,
-    required this.aiCoachPrompt,
   });
 }
 
@@ -61,8 +59,6 @@ class ConceptCardCatalog {
           hint: 'e.g., Hosting tech clinics during existing Tuesday study hours',
         ),
       ],
-      aiCoachPrompt:
-          'Help me apply Asset Mapping to my active project and spot 3 local spaces or allies to collaborate with.',
     ),
     ConceptCardDefinition(
       id: 'design_thinking',
@@ -89,8 +85,6 @@ class ConceptCardCatalog {
           hint: 'e.g., Switched from long flyers to 15-second peer demos',
         ),
       ],
-      aiCoachPrompt:
-          'Walk me through a fast Design Thinking prototype & iteration test for my active service project.',
     ),
     ConceptCardDefinition(
       id: 'stakeholder_listening',
@@ -117,8 +111,6 @@ class ConceptCardCatalog {
           hint: 'e.g., Added bilingual step-by-step Chromebook tip cards',
         ),
       ],
-      aiCoachPrompt:
-          'Suggest 4 respectful, open-ended Stakeholder Listening questions I can ask peers or neighbors this week.',
     ),
     ConceptCardDefinition(
       id: 'impact_reflection',
@@ -145,8 +137,6 @@ class ConceptCardCatalog {
           hint: 'What changed in how you collaborate or see your career path?',
         ),
       ],
-      aiCoachPrompt:
-          'Use Impact Reflection to turn my logged check-ins and project notes into sharp resume bullets and personal growth takeaways.',
     ),
   ];
 

@@ -2,10 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserProfile {
   static const List<String> serviceTracks = [
-    'High School Service-Learning',
-    'Bridge / Gap Year',
-    'Paid Service Year / AmeriCorps',
-    'Independent Community Project',
+    'High School Graduation Requirement',
+    'IB CAS / Honors / Club Project',
+    'AP / Civics Capstone',
+    'Independent High School Project',
   ];
 
   final String id;
@@ -18,7 +18,6 @@ class UserProfile {
   final String targetTransitionYear;
   final String careerCollegeGoals;
   final bool mfaEnabled;
-  final bool offlinePersistenceEnabled;
   final bool demographicCompleted;
   final String? demographicSummary;
 
@@ -29,11 +28,10 @@ class UserProfile {
     required this.email,
     this.pronouns,
     this.age,
-    this.serviceTrack = 'High School Service-Learning',
+    this.serviceTrack = 'High School Graduation Requirement',
     this.targetTransitionYear = '2027',
     this.careerCollegeGoals = '',
     this.mfaEnabled = false,
-    this.offlinePersistenceEnabled = false,
     this.demographicCompleted = false,
     this.demographicSummary,
   });
@@ -44,7 +42,7 @@ class UserProfile {
     final f = firstName.isNotEmpty ? firstName[0].toUpperCase() : '';
     final l = lastName.isNotEmpty ? lastName[0].toUpperCase() : '';
     final combined = '$f$l';
-    return combined.isEmpty ? 'U' : combined;
+    return combined.isEmpty ? 'S' : combined;
   }
 
   UserProfile copyWith({
@@ -58,7 +56,6 @@ class UserProfile {
     String? targetTransitionYear,
     String? careerCollegeGoals,
     bool? mfaEnabled,
-    bool? offlinePersistenceEnabled,
     bool? demographicCompleted,
     String? demographicSummary,
   }) {
@@ -73,8 +70,6 @@ class UserProfile {
       targetTransitionYear: targetTransitionYear ?? this.targetTransitionYear,
       careerCollegeGoals: careerCollegeGoals ?? this.careerCollegeGoals,
       mfaEnabled: mfaEnabled ?? this.mfaEnabled,
-      offlinePersistenceEnabled:
-          offlinePersistenceEnabled ?? this.offlinePersistenceEnabled,
       demographicCompleted: demographicCompleted ?? this.demographicCompleted,
       demographicSummary: demographicSummary ?? this.demographicSummary,
     );
@@ -91,7 +86,6 @@ class UserProfile {
       'targetTransitionYear': targetTransitionYear,
       'careerCollegeGoals': careerCollegeGoals,
       'mfaEnabled': mfaEnabled,
-      'offlinePersistenceEnabled': offlinePersistenceEnabled,
       'demographicCompleted': demographicCompleted,
       'demographicSummary': demographicSummary,
     };
@@ -113,8 +107,6 @@ class UserProfile {
       targetTransitionYear: (data['targetTransitionYear'] as String?) ?? '2027',
       careerCollegeGoals: (data['careerCollegeGoals'] as String?) ?? '',
       mfaEnabled: (data['mfaEnabled'] as bool?) ?? false,
-      offlinePersistenceEnabled:
-          (data['offlinePersistenceEnabled'] as bool?) ?? false,
       demographicCompleted: (data['demographicCompleted'] as bool?) ?? false,
       demographicSummary: data['demographicSummary'] as String?,
     );

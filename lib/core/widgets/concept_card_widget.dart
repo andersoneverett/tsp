@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/models.dart';
@@ -24,6 +26,10 @@ class EmbeddedConceptCard extends StatefulWidget {
 class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
   late bool _expanded;
   final Map<String, TextEditingController> _controllers = {};
+  Timer? _debounceTimer;
+  bool _isSaving = false;
+  bool _hasUnsavedChanges = false;
+  bool _showSavedBadge = false;
 
   @override
   void initState() {
@@ -46,12 +52,16 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.project.id != widget.project.id ||
         oldWidget.concept.id != widget.concept.id) {
+      _debounceTimer?.cancel();
+      _isSaving = false;
+      _hasUnsavedChanges = false;
+      _showSavedBadge = false;
       for (final ctrl in _controllers.values) {
         ctrl.dispose();
       }
       _controllers.clear();
       _initControllers();
-    } else {
+    } else if (!_hasUnsavedChanges) {
       final saved = widget.project.responsesForConcept(widget.concept.id);
       for (final prompt in widget.concept.prompts) {
         final ctrl = _controllers[prompt.key];
@@ -65,26 +75,65 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     for (final ctrl in _controllers.values) {
       ctrl.dispose();
     }
     super.dispose();
   }
 
+  void _scheduleAutoSave() {
+    _debounceTimer?.cancel();
+    setState(() {
+      _hasUnsavedChanges = true;
+      _isSaving = true;
+      _showSavedBadge = false;
+    });
+    _debounceTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted) return;
+      _persistResponses(showSnackBar: false);
+    });
+  }
+
+  void _persistResponses({required bool showSnackBar}) {
+    _debounceTimer?.cancel();
+    final state = AppStateScope.read(context);
+    final payload = <String, String>{};
+    _controllers.forEach((key, ctrl) {
+      payload[key] = ctrl.text.trim();
+    });
+    state.saveProjectConceptResponse(
+      widget.project.id,
+      widget.concept.id,
+      payload,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      _hasUnsavedChanges = false;
+      _showSavedBadge = true;
+    });
+    if (showSnackBar) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Saved "${widget.concept.title}" responses to ${widget.project.title}!',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.read(context);
     final theme = Theme.of(context);
     final c = widget.concept;
     final isSaved = widget.project.isConceptSaved(c.id);
 
     return TspCard(
       color: isSaved
-          ? AppColors.secondary.withAlpha(14)
-          : AppColors.brandBlue.withAlpha(14),
-      borderColor: isSaved
-          ? AppColors.secondary.withAlpha(85)
-          : AppColors.brandBlue.withAlpha(85),
+          ? const Color(0xFFF0FDFA)
+          : const Color(0xFFF7FBFF),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,9 +150,10 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
                   ),
                   decoration: BoxDecoration(
                     color: isSaved
-                        ? AppColors.secondary.withAlpha(30)
-                        : AppColors.brandBlue.withAlpha(36),
+                        ? const Color(0xFFCCFBF1)
+                        : AppColors.brandBlue.withAlpha(55),
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.lightText, width: 1.5),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -113,17 +163,15 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
                         size: 15,
                         color: isSaved
                             ? AppColors.secondary
-                            : AppColors.primary,
+                            : AppColors.lightText,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         isSaved ? 'SAVED TO PROJECT' : c.readTime.toUpperCase(),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: isSaved
-                              ? AppColors.secondary
-                              : AppColors.primary,
+                          color: AppColors.lightText,
                         ),
                       ),
                     ],
@@ -147,9 +195,9 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: theme.dividerColor),
+                color: AppColors.lightSurface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.lightText, width: 1.5),
               ),
               child: Text(c.explainer, style: theme.textTheme.bodySmall),
             ),
@@ -160,44 +208,75 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
               TextField(
                 controller: _controllers[prompt.key],
                 maxLines: 2,
+                onChanged: (_) => _scheduleAutoSave(),
                 decoration: InputDecoration(hintText: prompt.hint),
               ),
               const SizedBox(height: 12),
             ],
             Wrap(
-              spacing: 8,
+              spacing: 10,
               runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FilledButton.tonalIcon(
-                  onPressed: () {
-                    final payload = <String, String>{};
-                    _controllers.forEach((key, ctrl) {
-                      payload[key] = ctrl.text.trim();
-                    });
-                    state.saveProjectConceptResponse(
-                      widget.project.id,
-                      c.id,
-                      payload,
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Saved "${c.title}" responses to ${widget.project.title}!',
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: () => _persistResponses(showSnackBar: true),
                   icon: const Icon(Icons.save_outlined, size: 17),
                   label: const Text('Save to Project'),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => state.openCopilotWithPrompt(c.aiCoachPrompt),
-                  icon: const Icon(Icons.auto_awesome, size: 17),
-                  label: const Text('Coach Me with AI'),
-                ),
+                if (_isSaving)
+                  _SaveStatusBadge(
+                    label: 'Saving...',
+                    backgroundColor: AppColors.civicGold.withAlpha(90),
+                    icon: Icons.sync,
+                  )
+                else if (_showSavedBadge || isSaved)
+                  const _SaveStatusBadge(
+                    label: 'All changes saved',
+                    backgroundColor: Color(0xFFCCFBF1),
+                    icon: Icons.cloud_done_outlined,
+                  ),
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SaveStatusBadge extends StatelessWidget {
+  const _SaveStatusBadge({
+    required this.label,
+    required this.backgroundColor,
+    required this.icon,
+  });
+
+  final String label;
+  final Color backgroundColor;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.lightText, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: AppColors.lightText),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: AppColors.lightText,
+            ),
+          ),
         ],
       ),
     );

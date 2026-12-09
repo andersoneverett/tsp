@@ -22,29 +22,9 @@ class TspCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final bgColor = color ?? theme.colorScheme.surface;
-    final stroke =
-        borderColor ?? (isLight ? AppColors.lightText : theme.dividerColor);
-
+    final bgColor = color ?? AppColors.lightSurface;
+    final stroke = borderColor ?? AppColors.lightText;
     final content = Padding(padding: padding, child: child);
-
-    final cardMaterial = Material(
-      color: bgColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius),
-        side: BorderSide(color: stroke, width: isLight ? 2.5 : 1),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: onTap != null
-          ? InkWell(onTap: onTap, child: content)
-          : content,
-    );
-
-    if (!isLight) {
-      return cardMaterial;
-    }
 
     return Container(
       decoration: BoxDecoration(
@@ -57,7 +37,17 @@ class TspCard extends StatelessWidget {
           ),
         ],
       ),
-      child: cardMaterial,
+      child: Material(
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(borderRadius),
+          side: BorderSide(color: stroke, width: 2.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: onTap != null
+            ? InkWell(onTap: onTap, child: content)
+            : content,
+      ),
     );
   }
 }

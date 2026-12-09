@@ -1,9 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/copilot/copilot_drawer.dart';
 import '../../features/home/profile_security_drawer.dart';
-import '../../services/seed_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/external_links.dart';
@@ -37,7 +35,7 @@ class AdaptiveScaffold extends StatelessWidget {
         return 'Career & College Artifacts';
       case 0:
       default:
-        return 'TSP Youth Workspace';
+        return 'TSP Workspace';
     }
   }
 
@@ -59,285 +57,310 @@ class AdaptiveScaffold extends StatelessWidget {
     final state = AppStateScope.of(context);
     final theme = Theme.of(context);
     final selectedIdx = _selectedIndex();
+    final activeProject = state.activeProject;
+    final loggedHours = activeProject != null
+        ? state.totalHoursForProject(activeProject.id)
+        : 0.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= desktopBreakpoint;
         final isCompactHeader = constraints.maxWidth < 720;
+        final showHeaderProjectPill =
+            activeProject != null && constraints.maxWidth >= 1360;
 
-        return Stack(
-          children: [
-            Scaffold(
-              appBar: AppBar(
-                automaticallyImplyLeading: false,
-                titleSpacing: 16,
-                title: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+        final projectPill = activeProject == null
+            ? null
+            : InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => context.go('/projects/${activeProject.id}'),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: showHeaderProjectPill ? 320 : double.infinity,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightSurface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: AppColors.lightText, width: 1.8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.folder_open_rounded,
+                        size: 14,
+                        color: AppColors.primary,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.brandBlue,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(
-                          color: AppColors.lightText,
-                          width: 2.5,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          activeProject.title,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             color: AppColors.lightText,
-                            offset: Offset(3, 3),
-                            blurRadius: 0,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
                           ),
-                        ],
-                      ),
-                      child: const Text(
-                        'tsp',
-                        style: TextStyle(
-                          fontFamily: 'Carter One',
-                          color: AppColors.lightText,
-                          fontSize: 16,
-                          height: 1.1,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        _pageTitle(selectedIdx),
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                    if (state.isDemoMode && !isCompactHeader) ...[
-                      const SizedBox(width: 10),
-                      PopupMenuButton<DemoPersona>(
-                        tooltip: 'Switch Demo Persona',
-                        onSelected: state.switchDemoPersona,
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(
-                            value: DemoPersona.highSchool,
-                            child: Text('17yo High School Service-Learning'),
-                          ),
-                          PopupMenuItem(
-                            value: DemoPersona.bridgeYear,
-                            child: Text('19yo Bridge / Gap Year'),
-                          ),
-                        ],
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.civicGold,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: AppColors.lightText,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                state.demoPersona == DemoPersona.highSchool
-                                    ? 'DEMO: 17yo HS'
-                                    : 'DEMO: 19yo Bridge',
-                                style: const TextStyle(
-                                  color: AppColors.lightText,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(width: 3),
-                              const Icon(
-                                Icons.arrow_drop_down,
-                                size: 16,
-                                color: AppColors.lightText,
-                              ),
-                            ],
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.brandBlue.withAlpha(55),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${loggedHours.toStringAsFixed(1)}/${activeProject.targetHours.toStringAsFixed(0)} hrs',
+                          style: const TextStyle(
+                            color: AppColors.lightText,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-                actions: [
-                  if (!isCompactHeader)
-                    TextButton.icon(
-                      onPressed: () => TspUrls.openExternal(TspUrls.home),
-                      icon: const Icon(Icons.open_in_new, size: 15),
-                      label: const Text('teenserviceproject.org'),
+              );
+
+        return Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            titleSpacing: 16,
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.brandBlue,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(
+                      color: AppColors.lightText,
+                      width: 2.5,
                     ),
-                  IconButton(
-                    tooltip: 'Toggle Light/Dark Theme',
-                    onPressed: state.toggleThemeMode,
-                    icon: Icon(
-                      state.themeMode == ThemeMode.dark
-                          ? Icons.light_mode_outlined
-                          : Icons.dark_mode_outlined,
+                    boxShadow: const [
+                      BoxShadow(
+                        color: AppColors.lightText,
+                        offset: Offset(3, 3),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: const Text(
+                    'tsp',
+                    style: TextStyle(
+                      fontFamily: 'Carter One',
+                      color: AppColors.lightText,
+                      fontSize: 16,
+                      height: 1.1,
                     ),
                   ),
-                  if (isWide)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: FilledButton.tonalIcon(
-                        onPressed: state.toggleCopilot,
-                        icon: const Icon(Icons.auto_awesome, size: 18),
-                        label: Text(
-                          state.isCopilotOpen ? 'Hide Generator' : 'AI Generator',
-                        ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    _pageTitle(selectedIdx),
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                if (showHeaderProjectPill) ...[
+                  const SizedBox(width: 10),
+                  Flexible(child: projectPill!),
+                ],
+                if (state.isDemoMode && !isCompactHeader) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.civicGold,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppColors.lightText,
+                        width: 1.5,
                       ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () => ProfileSecurityDrawer.show(context),
-                      child: CircleAvatar(
-                        radius: 17,
-                        backgroundColor: AppColors.brandBlue.withAlpha(46),
-                        child: Text(
-                          state.currentUser.initials,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
+                    child: const Text(
+                      'Sample High School Preview',
+                      style: TextStyle(
+                        color: AppColors.lightText,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                 ],
-                bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(2.5),
-                  child: Container(
-                    height: theme.brightness == Brightness.light ? 2.5 : 1,
-                    color: theme.brightness == Brightness.light
-                        ? AppColors.lightText
-                        : theme.dividerColor,
+              ],
+            ),
+            actions: [
+              if (state.isDemoMode)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      await state.signOut();
+                    },
+                    icon: const Icon(Icons.logout, size: 15),
+                    label: Text(isCompactHeader ? 'Exit' : 'Exit Preview'),
+                  ),
+                ),
+              if (!isCompactHeader)
+                TextButton.icon(
+                  onPressed: () => TspUrls.openExternal(TspUrls.home),
+                  icon: const Icon(Icons.open_in_new, size: 15),
+                  label: const Text('teenserviceproject.org'),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => ProfileSecurityDrawer.show(context),
+                  child: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: AppColors.brandBlue.withAlpha(65),
+                    child: Text(
+                      state.currentUser.initials,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.lightText,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              body: Row(
-                children: [
-                  if (isWide) ...[
-                    NavigationRail(
-                      selectedIndex: selectedIdx,
-                      onDestinationSelected: (i) => _onNavigate(context, i),
-                      labelType: NavigationRailLabelType.all,
-                      leading: const SizedBox(height: 8),
-                      trailing: Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: IconButton(
-                              tooltip: 'Profile, Track & Chromebook Privacy',
-                              onPressed: () =>
-                                  ProfileSecurityDrawer.show(context),
-                              icon: const Icon(Icons.manage_accounts_outlined),
+            ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(2.5),
+              child: Container(
+                height: 2.5,
+                color: AppColors.lightText,
+              ),
+            ),
+          ),
+          body: Row(
+            children: [
+              if (isWide) ...[
+                NavigationRail(
+                  selectedIndex: selectedIdx,
+                  onDestinationSelected: (i) => _onNavigate(context, i),
+                  labelType: NavigationRailLabelType.all,
+                  leading: const SizedBox(height: 8),
+                  trailing: Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: IconButton(
+                          tooltip: 'Profile & High School Track',
+                          onPressed: () => ProfileSecurityDrawer.show(context),
+                          icon: const Icon(Icons.manage_accounts_outlined),
+                        ),
+                      ),
+                    ),
+                  ),
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: Text('Home'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.lightbulb_outline),
+                      selectedIcon: Icon(Icons.lightbulb_rounded),
+                      label: Text('Scope'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.fact_check_outlined),
+                      selectedIcon: Icon(Icons.fact_check_rounded),
+                      label: Text('Check-Ins'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.description_outlined),
+                      selectedIcon: Icon(Icons.description_rounded),
+                      label: Text('Artifacts'),
+                    ),
+                  ],
+                ),
+                const VerticalDivider(width: 1, color: AppColors.lightText),
+              ],
+              Expanded(
+                child: Column(
+                  children: [
+                    if (!showHeaderProjectPill && projectPill != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppColors.warmPaper,
+                          border: Border(
+                            bottom: BorderSide(
+                              color: AppColors.lightText,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1080),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: projectPill,
                             ),
                           ),
                         ),
                       ),
-                      destinations: const [
-                        NavigationRailDestination(
-                          icon: Icon(Icons.home_outlined),
-                          selectedIcon: Icon(Icons.home_rounded),
-                          label: Text('Home'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.lightbulb_outline),
-                          selectedIcon: Icon(Icons.lightbulb_rounded),
-                          label: Text('Scope'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.fact_check_outlined),
-                          selectedIcon: Icon(Icons.fact_check_rounded),
-                          label: Text('Check-Ins'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.description_outlined),
-                          selectedIcon: Icon(Icons.description_rounded),
-                          label: Text('Artifacts'),
-                        ),
-                      ],
-                    ),
-                    VerticalDivider(width: 1, color: theme.dividerColor),
+                    Expanded(child: child),
                   ],
-                  Expanded(child: child),
-                  if (isWide && state.isCopilotOpen)
-                    SizedBox(
-                      width: 390,
-                      child: CopilotPanel(onClose: state.closeCopilot),
-                    ),
-                ],
-              ),
-              bottomNavigationBar: isWide
-                  ? null
-                  : NavigationBar(
-                      selectedIndex: selectedIdx,
-                      onDestinationSelected: (i) => _onNavigate(context, i),
-                      destinations: const [
-                        NavigationDestination(
-                          icon: Icon(Icons.home_outlined),
-                          selectedIcon: Icon(Icons.home_rounded),
-                          label: 'Home',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.lightbulb_outline),
-                          selectedIcon: Icon(Icons.lightbulb_rounded),
-                          label: 'Scope',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.fact_check_outlined),
-                          selectedIcon: Icon(Icons.fact_check_rounded),
-                          label: 'Check-Ins',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.description_outlined),
-                          selectedIcon: Icon(Icons.description_rounded),
-                          label: 'Artifacts',
-                        ),
-                      ],
-                    ),
-              floatingActionButton: isWide
-                  ? null
-                  : FloatingActionButton.extended(
-                      onPressed: state.toggleCopilot,
-                      icon: const Icon(Icons.auto_awesome),
-                      label: const Text('AI Drafts'),
-                    ),
-            ),
-            if (!isWide && state.isCopilotOpen)
-              Positioned.fill(
-                child: Material(
-                  color: Colors.black54,
-                  child: SafeArea(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: FractionallySizedBox(
-                        heightFactor: 0.88,
-                        widthFactor: 1.0,
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(24),
-                          ),
-                          child: CopilotPanel(
-                            onClose: state.closeCopilot,
-                            isBottomSheet: true,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
-          ],
+            ],
+          ),
+          bottomNavigationBar: isWide
+              ? null
+              : NavigationBar(
+                  selectedIndex: selectedIdx,
+                  onDestinationSelected: (i) => _onNavigate(context, i),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.lightbulb_outline),
+                      selectedIcon: Icon(Icons.lightbulb_rounded),
+                      label: 'Scope',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.fact_check_outlined),
+                      selectedIcon: Icon(Icons.fact_check_rounded),
+                      label: 'Check-Ins',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.description_outlined),
+                      selectedIcon: Icon(Icons.description_rounded),
+                      label: 'Artifacts',
+                    ),
+                  ],
+                ),
         );
       },
     );
