@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Use — Teen Service Project</title>
+  <meta name="description" content="Plain-English Terms of Use for teenserviceproject.org and the tsp_platform web application at app.teenserviceproject.org.">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;900&family=Carter+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-mark" href="index.html" aria-label="Teen Service Project Home">
+        <span class="brand-badge">tsp</span>
+        <span class="brand-name">Teen Service Project</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
+        <a href="index.html#vision">Mission</a>
+        <a href="index.html#pillars">Two Pillars</a>
+        <a href="research/index.html">Research</a>
+        <a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">Launch App</a>
+        <a class="btn btn--primary btn--sm" href="index.html#join">Join us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section section--paper">
+    <div class="container">
+      <article class="prose-shell">
+        <span class="eyebrow eyebrow--gold">Last Updated: December 2026</span>
+        <h1>Terms of Use</h1>
+        <p>
+          Welcome to Teen Service Project (“TSP”). By using <strong>teenserviceproject.org</strong> or <strong>tsp_platform</strong> at <strong>app.teenserviceproject.org</strong>, you agree to these straightforward terms.
+        </p>
+
+        <h2>1. Nature of the Initiative</h2>
+        <p>
+          Teen Service Project is an independent policy research, advocacy, and civic-tech initiative. TSP is <strong>not</strong> a job placement agency, an accredited school or university, a government agency, or a 501(c)(3) tax-exempt nonprofit, and we do not solicit donations.
+        </p>
+
+        <h2>2. User Ownership of Content</h2>
+        <p>
+          You retain ownership of all project scopes, hours logs, reflection entries, uploaded attachments, and personal resume or college drafts you create inside <strong>tsp_platform</strong>. You grant TSP only the narrow technical permission required to store, display, and process that content so the app works for you.
+        </p>
+
+        <h2>3. AI-Generated Drafts &amp; Accuracy Responsibility</h2>
+        <p>
+          <strong>tsp_platform</strong> provides AI-assisted drafting tools powered by Gemini via Firebase AI Logic. All AI-generated reflection summaries, resume bullets, and college narrative drafts are <strong>editable starting drafts only</strong>. You are responsible for reviewing, editing, and verifying every statement, hour count, and outcome metric before submitting an application, resume, or report.
+        </p>
+
+        <h2>4. Acceptable Use</h2>
+        <ul>
+          <li>Do not use the site or app to harass others, submit unlawful or fraudulent records, probe security boundaries, or overload the service with automated scraping.</li>
+          <li>Keep your login credentials and optional multi-factor authentication details secure.</li>
+          <li>If you upload media to Snapshots of Success, only upload files you have the right to share.</li>
+        </ul>
+
+        <h2>5. Availability &amp; Disclaimers</h2>
+        <p>
+          <strong>teenserviceproject.org</strong> and <strong>tsp_platform</strong> are provided “as is” without guarantees of uninterrupted uptime or employment/admission outcomes. Please keep personal backups of critical career or college essays.
+        </p>
+
+        <h2>6. Contact</h2>
+        <p>
+          Questions about these Terms? Email <a href="mailto:teenserviceproject@gmail.com"><strong>teenserviceproject@gmail.com</strong></a>.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand-mark" href="index.html">
+            <span class="brand-badge">tsp</span>
+            <span class="brand-name" style="color: var(--tsp-white);">Teen Service Project</span>
+          </a>
+          <p style="margin-top: 14px; color: #CBD5E1; max-width: 380px;">
+            Expanding access to paid service years for youth through research, advocacy, and local action.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1rem; color: var(--tsp-white);">Explore</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="research/index.html">Research &amp; Policy Briefs</a></li>
+            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">Launch tsp_platform</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1rem; color: var(--tsp-white);">Legal &amp; Contact</h3>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Independent research, advocacy, and civic-tech initiative—not a 501(c)(3), school, or placement agency.</span>
+        <span>&copy; 2026 Teen Service Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.querySelector('.nav-toggle');
+      var nav = document.getElementById('primary-nav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+</body>
+</html>
