@@ -1,0 +1,267 @@
+---
+pagetitle: "Teen Service Project — Youth Service-Learning & Paid Bridge-Year Policy"
+description: "Expanding access to paid service years for youth through research, advocacy, and local action. Supporting sustainable ABCD-rooted high school service-learning and making the data case for a living-wage national bridge year."
+title-block-style: none
+page-layout: custom
+header-includes: |
+  <link rel="canonical" href="https://teenserviceproject.org/">
+  <meta property="og:title" content="Teen Service Project — Youth Service-Learning &amp; Paid Bridge-Year Policy">
+  <meta property="og:description" content="Expanding access to paid service years for youth through research, advocacy, and local action.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://teenserviceproject.org/">
+  <meta name="twitter:card" content="summary_large_image">
+---
+
+```{=html}
+<section class="hero section--paper">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow eyebrow--blue">High School Service-Learning &bull; Paid Bridge-Year Policy</span>
+      <h1>From Sustainable High School Service to a Paid Bridge Year for Every Graduate.</h1>
+      <p class="hero-lead">
+        Teen Service Project equips high school students with structured coaching and resources to build sustainable, community-rooted service projects that translate into college- and career-ready artifacts—while producing the quantitative data and policy case to make a voluntary, living-wage bridge year accessible to every young adult after graduation.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="/#join">Join the Movement</a>
+        <a class="btn btn--dark" href="/research/">Explore the Research Agenda</a>
+      </div>
+    </div>
+
+    <aside class="hero-card" aria-label="National context snapshot">
+      <div class="hero-card-tag">The Continuum</div>
+      <h3>Closing the Post-Graduation Cliff</h3>
+      <div class="hero-stat-list">
+        <div class="hero-stat-row">
+          <strong>~3.7 Million</strong>
+          <span>U.S. high school graduates enter adulthood each year—most without access to a living-wage service option.</span>
+        </div>
+        <div class="hero-stat-row">
+          <strong>$15/hr + $6,000</strong>
+          <span>Maryland’s Service Year Option minimum wage and completion award—proof that living-wage state service works.</span>
+        </div>
+        <div class="hero-stat-row">
+          <strong>2 Pillars</strong>
+          <span>ABCD-rooted high school service-learning today + quantitative advocacy for a paid bridge year tomorrow.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker-track">
+    <span><span class="ticker-dot">&bull;</span> ABCD-Rooted Service-Learning</span>
+    <span><span class="ticker-dot">&bull;</span> College &amp; Career Ready Artifacts</span>
+    <span><span class="ticker-dot">&bull;</span> Close the Post-Graduation Cliff</span>
+    <span><span class="ticker-dot">&bull;</span> Voluntary Paid Bridge Year at a Living Wage</span>
+    <span><span class="ticker-dot">&bull;</span> Maryland Proof of Concept &rarr; National Scale</span>
+    <span><span class="ticker-dot">&bull;</span> ABCD-Rooted Service-Learning</span>
+    <span><span class="ticker-dot">&bull;</span> College &amp; Career Ready Artifacts</span>
+    <span><span class="ticker-dot">&bull;</span> Close the Post-Graduation Cliff</span>
+  </div>
+</div>
+
+<section id="vision" class="section section--blue">
+  <div class="container">
+    <div class="vision-box">
+      <span class="eyebrow eyebrow--gold">Our Mission</span>
+      <p class="vision-quote">
+        “Expanding access to paid service years for youth through research, advocacy, and local action.”
+      </p>
+      <p>
+        Too often, youth service splits into two broken tracks: unguided high school volunteer hours that fade the week a semester ends, and post-graduation service programs that pay sub-minimum stipends only affluent families can subsidize. We connect both halves of the journey—helping high schoolers build durable, community-owned projects today while building the empirical case for a voluntary, living-wage national bridge year after graduation.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Core Standards</span>
+      <h2>What Meaningful Youth Service Demands</h2>
+      <p>Three structural standards uniting our high school service-learning model and our national bridge-year policy agenda.</p>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <span class="card-num">01</span>
+        <h3>Asset-Based &amp; Built to Last</h3>
+        <p>
+          Effective youth service starts with local strengths, not top-down charity. Projects should map community assets from day one and include a steward handoff plan so local partners—not just individual resumes—benefit long-term.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-num">02</span>
+        <h3>Evidence-Backed Career &amp; College Value</h3>
+        <p>
+          Self-reported hour logs carry thin signal. Structured milestone reflections, stakeholder interviews, and documented outcomes turn real community problem-solving into credible college essays, resumes, and advisor-ready verification.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-num">03</span>
+        <h3>Living-Wage Access After Graduation</h3>
+        <p>
+          Civic agency sparked in high school shouldn’t hit a financial wall at age 18. A national voluntary bridge year must guarantee a living hourly wage, a meaningful completion award, mentorship, and portable credentials across every zip code.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow eyebrow--blue">Evidence &amp; Benchmarks</span>
+      <h2>State Proof of Concept Meets National Scale</h2>
+      <p>
+        Paid public service for recent graduates isn’t theoretical. Maryland’s Service Year Option proves states can fund living-wage cohorts—and exposes how wide the national slot, wage, and fiscal-return gap remains.
+      </p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value">~3.7M</div>
+        <div class="stat-label">Annual U.S. Graduates</div>
+        <div class="stat-note">Yearly cohort leaving high school and deciding between college, work, or a bridge year.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">$15/hr</div>
+        <div class="stat-label">Maryland Minimum Pay</div>
+        <div class="stat-note">Statutory baseline wage under Maryland’s Service Year Option so participants can afford to serve.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">$6,000</div>
+        <div class="stat-label">Completion Award</div>
+        <div class="stat-note">End-of-term award in Maryland’s model usable toward tuition, credentialing, or career launch.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">GAP</div>
+        <div class="stat-label">The Post-Graduation Cliff</div>
+        <div class="stat-note">Federal AmeriCorps slots serve a small share of eligible youth, and sub-living-wage stipends lock out working-class graduates.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pillars" class="section section--paper">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow eyebrow--blue">How We Work</span>
+      <h2>Two Connected Pillars</h2>
+      <p>From structured high school service-learning on the ground to systemic bridge-year policy nationwide.</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="pillar-card">
+        <span class="eyebrow">Pillar 01 &bull; High School Practice (Grades 9–12)</span>
+        <h3>Structured ABCD Service-Learning &amp; Artifact Translation</h3>
+        <p>
+          Coaching, frameworks, and digital resources that guide high school students through implementing sustainable, Asset-Based Community Development (ABCD) projects—and translating verified outcomes into college- and career-ready artifacts.
+        </p>
+        <ul class="pillar-list">
+          <li>ABCD project design: community asset mapping, stakeholder listening, and local steward handoff plans</li>
+          <li>Evidence-backed portfolio artifacts: resumes, Common App narratives, and advisor/counselor-ready verification summaries</li>
+          <li>Practical coaching resources built for independent students, school clubs, and capstone requirements</li>
+        </ul>
+        <div>
+          <a class="btn btn--primary" href="/#join">Get Youth &amp; Educator Updates &rarr;</a>
+        </div>
+      </article>
+
+      <article class="pillar-card">
+        <span class="eyebrow eyebrow--gold">Pillar 02 &bull; Post-Graduation Policy (Ages 18–24)</span>
+        <h3>National Paid Bridge-Year Policy &amp; Data</h3>
+        <p>
+          Quantitative research, fiscal modeling, and civic advocacy making the policy case for a voluntary, living-wage national bridge year of service—backed by quality guardrails and state proof-of-concept benchmarks.
+        </p>
+        <ul class="pillar-list">
+          <li>Supply–demand and living-wage stipend modeling across states and metros</li>
+          <li>Fiscal ROI analysis and program guardrails: mentorship, non-displacement, and portable credit</li>
+          <li>Unified Action Network organizing for policy brief releases and legislative action</li>
+        </ul>
+        <div>
+          <a class="btn btn--dark" href="/research/">Explore Research Agenda &rarr;</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section section--white">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Questions</span>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>How do high school service-learning and a national paid bridge year fit together?</summary>
+        <div class="faq-body">
+          They form one continuous pathway. High school service-learning builds civic habits and real project skills when students are 14–18, while a paid voluntary bridge year ensures young adults can keep serving after graduation without needing family wealth to subsidize unpaid or sub-minimum-wage work.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>What makes a service-learning project “ABCD-rooted” and sustainable?</summary>
+        <div class="faq-body">
+          Asset-Based Community Development (ABCD) starts by mapping existing local strengths, leaders, and organizations rather than treating neighborhoods as problems to fix. Sustainability means designing every student project with a community steward and handoff plan from day one so the work continues after graduation.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Is Teen Service Project a placement program, employer, or school?</summary>
+        <div class="faq-body">
+          No. TSP does not place youth into paid jobs, operate host sites, or grant academic credit directly. We provide structured service-learning resources and the <a href="https://app.teenserviceproject.org" target="_blank" rel="noopener"><strong>TSP Workspace</strong></a> for students documenting local projects, alongside public research advocating for expanded paid bridge-year funding.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Why does TSP cite Maryland’s Service Year Option if your goal is national?</summary>
+        <div class="faq-body">
+          Maryland’s Service Year Option sets a concrete statutory floor ($15/hour minimum pay plus a $6,000 completion award), proving a state can pay recent graduates fairly rather than relying on unpaid volunteering. Our research tracks state models like Maryland’s to inform national bridge-year design.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Is Teen Service Project a 501(c)(3) nonprofit or accepting donations?</summary>
+        <div class="faq-body">
+          No. Teen Service Project is an independent policy research, advocacy, and youth service-learning initiative. We are not a registered 501(c)(3) tax-exempt organization, and we do not solicit or accept financial donations.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>How can students, educators, or advocates get involved?</summary>
+        <div class="faq-body">
+          Join our single Action Network list below for research releases, policy alerts, and service-learning resource updates, or write directly to <a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a>.
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="join" class="section section--blue">
+  <div class="container">
+    <div class="join-box">
+      <div>
+        <span class="eyebrow eyebrow--gold">One List &bull; Zero Spam</span>
+        <h2 style="font-size: clamp(2rem, 4vw, 3rem); margin: 14px 0 12px;">Join Teen Service Project</h2>
+        <p>
+          Sign up once via Action Network for new quantitative policy briefs, paid bridge-year advocacy alerts, and high school ABCD service-learning resource releases.
+        </p>
+        <p style="font-size: 0.92rem; color: var(--tsp-slate); margin-top: 12px;">
+          Questions from students, educators, researchers, or coalition partners? Email <a href="mailto:teenserviceproject@gmail.com"><strong>teenserviceproject@gmail.com</strong></a>.
+        </p>
+      </div>
+
+      <div>
+        <div id="can-form-area-join-teen-service-project"></div>
+        <script src="https://actionnetwork.org/widgets/v6/form/join-teen-service-project?format=js&amp;source=widget"></script>
+      </div>
+    </div>
+  </div>
+</section>
+```

@@ -9,3 +9,5 @@ build/
 .DS_Store
 .firebase/
 firebase-debug.log*
+/.quarto/
+site/.quarto/

@@ -1,0 +1,58 @@
+---
+pagetitle: "Terms of Use — Teen Service Project"
+description: "Plain-English Terms of Use for teenserviceproject.org and the TSP Workspace (app.teenserviceproject.org)."
+title-block-style: none
+page-layout: custom
+header-includes: |
+  <link rel="canonical" href="https://teenserviceproject.org/terms">
+  <meta property="og:title" content="Terms of Use — Teen Service Project">
+  <meta property="og:description" content="Plain-English Terms of Use for teenserviceproject.org and the TSP Workspace (app.teenserviceproject.org).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://teenserviceproject.org/terms">
+---
+
+```{=html}
+<main class="section section--paper">
+  <div class="container">
+    <article class="prose-shell">
+      <span class="eyebrow eyebrow--gold">Last Updated: December 2026</span>
+      <h1>Terms of Use</h1>
+      <p>
+        Welcome to Teen Service Project (“TSP”). By using <strong>teenserviceproject.org</strong> or the <strong>TSP Workspace (app.teenserviceproject.org)</strong>, you agree to these straightforward terms.
+      </p>
+
+      <h2>1. Nature of the Initiative</h2>
+      <p>
+        Teen Service Project is an independent policy research, advocacy, and civic-tech initiative. TSP is <strong>not</strong> a job placement agency, an accredited school or university, a government agency, or a 501(c)(3) tax-exempt nonprofit, and we do not solicit donations.
+      </p>
+
+      <h2>2. User Ownership of Content</h2>
+      <p>
+        You retain ownership of all project scopes, hours logs, milestone check-ins, reflection entries, and personal resume or college drafts you create inside the <strong>TSP Workspace (app.teenserviceproject.org)</strong>. You grant TSP only the narrow technical permission required to store, display, and process that content so the workspace works for you.
+      </p>
+
+      <h2>3. AI-Generated Drafts &amp; Accuracy Responsibility</h2>
+      <p>
+        The <strong>TSP Workspace (app.teenserviceproject.org)</strong> provides AI-assisted drafting tools powered by Gemini. All AI-generated reflection summaries, resume bullets, and college narrative drafts are <strong>editable starting drafts only</strong>. You are responsible for reviewing, editing, and verifying every statement, hour count, and outcome metric before submitting an application, resume, or report.
+      </p>
+
+      <h2>4. Acceptable Use</h2>
+      <ul>
+        <li>Do not use the site or workspace to harass others, submit unlawful or fraudulent records, probe security boundaries, or overload the service with automated scraping.</li>
+        <li>Keep your sign-in credentials secure and sign out after using a shared school or library device.</li>
+        <li>Only enter or share project materials you have the right to include in your project check-ins.</li>
+      </ul>
+
+      <h2>5. Availability &amp; Disclaimers</h2>
+      <p>
+        <strong>teenserviceproject.org</strong> and the <strong>TSP Workspace (app.teenserviceproject.org)</strong> are provided “as is” without guarantees of uninterrupted uptime or employment/admission outcomes. Please keep personal backups of critical career or college essays.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        Questions about these Terms? Email <a href="mailto:teenserviceproject@gmail.com"><strong>teenserviceproject@gmail.com</strong></a>.
+      </p>
+    </article>
+  </div>
+</main>
+```

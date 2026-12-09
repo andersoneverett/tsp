@@ -1,0 +1,137 @@
+---
+pagetitle: "Research & Policy Briefs — Teen Service Project"
+description: "Quantitative policy research on paid bridge-year slot scarcity, living-wage stipend gaps, fiscal ROI, state proof-of-concept models, and portable service credentials."
+title-block-style: none
+page-layout: custom
+listing:
+  id: published-briefs
+  contents: "briefs/*.qmd"
+  sort: "date desc"
+  type: grid
+  categories: true
+  fields: [date, title, description, categories]
+header-includes: |
+  <link rel="canonical" href="https://teenserviceproject.org/research/">
+  <meta property="og:title" content="Research &amp; Policy Briefs — Teen Service Project">
+  <meta property="og:description" content="Quantitative policy research on paid bridge-year slot scarcity, living-wage stipend gaps, fiscal ROI, state proof-of-concept models, and portable service credentials.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://teenserviceproject.org/research/">
+---
+
+```{=html}
+<section class="hero section--paper">
+  <div class="container">
+    <span class="eyebrow eyebrow--blue">Pillar 02 &bull; Policy Analysis &amp; Data</span>
+    <h1 style="max-width: 820px;">Quantitative Policy Research &amp; Briefs</h1>
+    <p class="hero-lead">
+      We measure the post-graduation gap between the ~3.7 million young people leaving U.S. high schools each year and the supply, compensation, fiscal return, and career portability of existing service programs—publishing transparent data tables, methodology notes, and policy benchmarks.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="#briefs">Browse Research Tracks</a>
+      <a class="btn btn--white" href="/#join">Get Release Alerts</a>
+    </div>
+  </div>
+</section>
+
+<section id="briefs" class="section section--white">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Four Core Tracks</span>
+      <h2>Active Research Agenda &amp; Forthcoming Briefs</h2>
+      <p>Full policy briefs and interactive charts will publish directly to this hub as each analysis completes data verification.</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="brief-card">
+        <div class="brief-meta">
+          <span class="status-tag">Track 01 &bull; Forthcoming</span>
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--tsp-slate);">Policy Brief &amp; Data Tables</span>
+        </div>
+        <h3>1. Bridge-Year Slot Scarcity &amp; the Post-Graduation Cliff</h3>
+        <p>
+          Quantifies funded federal (AmeriCorps) and state service-year slots against the ~3.7 million annual U.S. high school graduating class and youth labor-market transitions—showing where access bottlenecks hit hardest.
+        </p>
+        <p style="font-size: 0.88rem;">
+          <strong>Planned outputs:</strong> National &amp; state slot-to-graduate ratio tables, interactive metro scarcity chart, and public methodology notes. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+        </p>
+      </article>
+
+      <article class="brief-card">
+        <div class="brief-meta">
+          <span class="status-tag">Track 02 &bull; Forthcoming</span>
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--tsp-slate);">Policy Brief &amp; Data Tables</span>
+        </div>
+        <h3>2. Stipend Affordability &amp; the Living-Wage Equity Gap</h3>
+        <p>
+          Compares traditional living allowances against county-level MIT Living Wage and fair-market rent benchmarks to measure which young adults can afford to serve without family financial backing.
+        </p>
+        <p style="font-size: 0.88rem;">
+          <strong>Planned outputs:</strong> Effective hourly pay index across states, net stipend shortfall estimates, and living-wage cost projections. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+        </p>
+      </article>
+
+      <article class="brief-card">
+        <div class="brief-meta">
+          <span class="status-tag status-tag--blue">Track 03 &bull; Proof of Concept &amp; ROI</span>
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--tsp-slate);">State Benchmark Study</span>
+        </div>
+        <h3>3. State Proof of Concept &amp; Fiscal ROI: Maryland’s Service Year Option</h3>
+        <p>
+          Analyzes Maryland’s statutory $15/hour minimum wage and $6,000 completion award alongside per-participant fiscal costs, downstream workforce/higher-ed returns, and program quality guardrails (mentorship and non-displacement).
+        </p>
+        <p style="font-size: 0.88rem;">
+          <strong>Planned outputs:</strong> State policy matrix, per-participant fiscal ROI breakdown, and quality guardrail benchmarks. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+        </p>
+      </article>
+
+      <article class="brief-card">
+        <div class="brief-meta">
+          <span class="status-tag status-tag--blue">Track 04 &bull; Credentialing &amp; Continuity</span>
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--tsp-slate);">Policy &amp; Practice Brief</span>
+        </div>
+        <h3>4. Portable Service Credentials &amp; Community Continuity Standards</h3>
+        <p>
+          Examines how high school service-learning and post-graduation bridge years can pair ABCD community handoff standards with verified competency records—ensuring youth service produces durable local impact and recognized credit with employers and colleges.
+        </p>
+        <p style="font-size: 0.88rem;">
+          <strong>Planned outputs:</strong> Portable credentialing framework, advisor/employer verification rubric, and state/federal recognition standards. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="published" class="section section--paper">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow eyebrow--gold">Briefs Archive</span>
+      <h2>Published Policy Briefs</h2>
+      <p>New quantitative briefs appear here automatically as they are published.</p>
+    </div>
+```
+
+::: {#published-briefs}
+:::
+
+```{=html}
+  </div>
+</section>
+
+<section id="join" class="section section--blue">
+  <div class="container">
+    <div class="join-box">
+      <div>
+        <span class="eyebrow eyebrow--gold">Research Releases</span>
+        <h2 style="font-size: clamp(2rem, 4vw, 3rem); margin: 14px 0 12px;">Get New Briefs When They Drop</h2>
+        <p>
+          Join our single Action Network list to receive each published policy brief, data notes, and paid-service advocacy updates.
+        </p>
+      </div>
+      <div>
+        <div id="can-form-area-join-teen-service-project"></div>
+        <script src="https://actionnetwork.org/widgets/v6/form/join-teen-service-project?format=js&amp;source=widget"></script>
+      </div>
+    </div>
+  </div>
+</section>
+```

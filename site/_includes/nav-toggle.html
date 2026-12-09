@@ -1,0 +1,19 @@
+<script>
+  (function () {
+    var btn = document.querySelector('.navbar-toggler, .nav-toggle');
+    var nav = document.querySelector('.navbar-collapse') || document.getElementById('primary-nav');
+    if (!btn || !nav) return;
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      nav.classList.toggle('show', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    var links = nav.querySelectorAll('a');
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('click', function () {
+        nav.classList.remove('is-open', 'show');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+  })();
+</script>

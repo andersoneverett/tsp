@@ -1,0 +1,42 @@
+---
+title: "Policy Brief Title — Teen Service Project"
+subtitle: "One-sentence empirical question and core finding."
+description: "Concise summary shown on the Research Hub listing card and Open Graph preview."
+author: "Teen Service Project"
+date: "2026-12-01"
+categories:
+  - Slot Scarcity
+  - State Models
+format:
+  html:
+    toc: true
+    code-fold: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Key Findings
+
+::: {.callout-note}
+Summarize the 3 headline quantitative takeaways here in plain English for policymakers, youth advocates, and community partners.
+:::
+
+## Data & Analysis
+
+```{r}
+#| label: setup-and-summary
+#| eval: false
+library(tidyverse)
+
+# Load cleaned public dataset and render summary table or chart
+```
+
+## Methodology & Data Sources
+
+Document public data sources (NCES high school graduate counts, AmeriCorps state/national allocations, MIT Living Wage benchmarks, statutory state pay floors) and definitions clearly.
+
+---
+
+[Back to Research Hub](/research/) &bull; [Join Release Alerts](/#join)
