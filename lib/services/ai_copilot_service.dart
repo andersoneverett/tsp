@@ -2,7 +2,6 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:intl/intl.dart';
 
-import '../firebase_options.dart';
 import '../models/models.dart';
 
 class CopilotMessage {
@@ -24,8 +23,7 @@ class CopilotMessage {
 class AiCopilotService {
   static const String modelName = 'gemini-4-hydrogen';
 
-  bool get isLiveAiAvailable =>
-      DefaultFirebaseOptions.isConfigured && Firebase.apps.isNotEmpty;
+  bool get isLiveAiAvailable => Firebase.apps.isNotEmpty;
 
   GenerativeModel? _buildModel() {
     if (!isLiveAiAvailable) return null;

@@ -3,12 +3,10 @@ import 'dart:typed_data';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
-import '../firebase_options.dart';
 import '../models/models.dart';
 
 class StorageService {
-  bool get isFirebaseReady =>
-      DefaultFirebaseOptions.isConfigured && Firebase.apps.isNotEmpty;
+  bool get isFirebaseReady => Firebase.apps.isNotEmpty;
 
   Future<CheckInAttachment> uploadCheckInMedia({
     required String userId,

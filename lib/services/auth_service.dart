@@ -2,12 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-import '../firebase_options.dart';
 import '../models/models.dart';
 
 class AuthService {
-  bool get isFirebaseReady =>
-      DefaultFirebaseOptions.isConfigured && Firebase.apps.isNotEmpty;
+  bool get isFirebaseReady => Firebase.apps.isNotEmpty;
 
   FirebaseAuth? get _auth => isFirebaseReady ? FirebaseAuth.instance : null;
 

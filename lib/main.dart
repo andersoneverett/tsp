@@ -11,19 +11,17 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (DefaultFirebaseOptions.isConfigured) {
-    try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      // Shared-device safeguard: keep Firestore web offline caching OFF by default
-      // until a student explicitly opts in on a personal device.
-      FirebaseFirestore.instance.settings = const Settings(
-        persistenceEnabled: false,
-      );
-    } catch (_) {
-      // Allow Demo Mode to run cleanly even if Firebase init fails.
-    }
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    // Shared-device safeguard: keep Firestore web offline caching OFF by default
+    // until a student explicitly opts in on a personal device.
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: false,
+    );
+  } catch (_) {
+    // Allow Demo Mode to run cleanly even if Firebase init fails.
   }
 
   runApp(const TspApp());

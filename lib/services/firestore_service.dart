@@ -1,12 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-import '../firebase_options.dart';
 import '../models/models.dart';
 
 class FirestoreService {
-  bool get isFirebaseReady =>
-      DefaultFirebaseOptions.isConfigured && Firebase.apps.isNotEmpty;
+  bool get isFirebaseReady => Firebase.apps.isNotEmpty;
 
   FirebaseFirestore? get _db =>
       isFirebaseReady ? FirebaseFirestore.instance : null;

@@ -30,5 +30,17 @@
         ]
       }
     ]
+  },
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tsp-c3b87",
+          "configurations": {
+            "web": "1:117849051207:web:848050aee541b9e77ea162"
+          }
+        }
+      }
+    }
   }
 }
