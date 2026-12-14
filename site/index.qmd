@@ -32,16 +32,16 @@ header-includes: |
       <h2 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 1.3rem; line-height: 1.2; text-transform: none; margin: 0;">Closing the Post-Graduation Cliff</h2>
       <div class="hero-stat-list">
         <div class="hero-stat-row">
-          <strong>~3.7 Million</strong>
-          <span>U.S. high school graduates enter adulthood each year—most without access to a living-wage service option.</span>
+          <strong>~3.5 Million</strong>
+          <span>U.S. public high school graduates enter adulthood each year (3.49M, NCES 2023–24)—most without access to a living-wage service option.</span>
         </div>
         <div class="hero-stat-row">
-          <strong>$15/hr + $6,000</strong>
-          <span>Maryland’s Service Year Option minimum wage and completion award—proof that living-wage state service works.</span>
+          <strong>4.34 Million</strong>
+          <span>Young people ages 16–24 are disconnected from school and work (10.7% in 2024, Measure of America).</span>
         </div>
         <div class="hero-stat-row">
-          <strong>2 Pillars</strong>
-          <span>ABCD-rooted high school service-learning today + quantitative advocacy for a paid bridge year tomorrow.</span>
+          <strong>Program + Proof</strong>
+          <span>Structured high school service-learning today backed by quantitative advocacy for a paid bridge year after graduation.</span>
         </div>
       </div>
     </aside>
@@ -55,7 +55,7 @@ header-includes: |
     <span><span class="ticker-dot">&bull;</span> College &amp; Career Ready Artifacts</span>
     <span><span class="ticker-dot">&bull;</span> Close the Post-Graduation Cliff</span>
     <span><span class="ticker-dot">&bull;</span> Voluntary Paid Bridge Year at a Living Wage</span>
-    <span><span class="ticker-dot">&bull;</span> Maryland Proof of Concept &rarr; National Scale</span>
+    <span><span class="ticker-dot">&bull;</span> Structure, Proof &amp; Next Steps for Youth</span>
     <span><span class="ticker-dot">&bull;</span> ABCD-Rooted Service-Learning</span>
     <span><span class="ticker-dot">&bull;</span> College &amp; Career Ready Artifacts</span>
     <span><span class="ticker-dot">&bull;</span> Close the Post-Graduation Cliff</span>
@@ -116,54 +116,54 @@ header-includes: |
 <section class="section section--dark">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow eyebrow--blue">Evidence &amp; Benchmarks</span>
-      <h2>State Proof of Concept Meets National Scale</h2>
+      <span class="eyebrow eyebrow--blue">Evidence &amp; Context</span>
+      <h2>Why Post-Graduation Pathways Matter</h2>
       <p>
-        Paid public service for recent graduates isn’t theoretical. Maryland’s Service Year Option proves states can fund living-wage cohorts—and exposes how wide the national slot, wage, and fiscal-return gap remains.
+        Millions of students leave high school each year with few structured, living-wage service options—exposing a wide gap between graduation and meaningful work or college.
       </p>
     </div>
 
     <div class="stat-grid">
       <div class="stat-card">
-        <div class="stat-value">~3.7M</div>
-        <div class="stat-label">Annual U.S. Graduates</div>
-        <div class="stat-note">Yearly cohort leaving high school and deciding between college, work, or a bridge year.</div>
+        <div class="stat-value">~3.5M</div>
+        <div class="stat-label">Annual Public Graduates</div>
+        <div class="stat-note">3.49M U.S. public high school graduates per year (NCES, 2023–24) deciding what comes next.</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">$15/hr</div>
-        <div class="stat-label">Maryland Minimum Pay</div>
-        <div class="stat-note">Statutory baseline wage under Maryland’s Service Year Option so participants can afford to serve.</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">$6,000</div>
-        <div class="stat-label">Completion Award</div>
-        <div class="stat-note">End-of-term award in Maryland’s model usable toward tuition, credentialing, or career launch.</div>
+        <div class="stat-value">4.34M</div>
+        <div class="stat-label">Disconnected Youth</div>
+        <div class="stat-note">10.7% of young adults ages 16–24 were neither in school nor working in 2024 (Measure of America).</div>
       </div>
       <div class="stat-card">
         <div class="stat-value">GAP</div>
         <div class="stat-label">The Post-Graduation Cliff</div>
-        <div class="stat-note">Federal AmeriCorps slots serve a small share of eligible youth, and sub-living-wage stipends lock out working-class graduates.</div>
+        <div class="stat-note">Funded service-year slots serve a small share of eligible youth, and sub-living-wage stipends lock out working-class graduates.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">PROOF</div>
+        <div class="stat-label">Verified Documentation</div>
+        <div class="stat-note">Structured high school projects, steward handoffs, and counselor-ready verification turn service into real credentials.</div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="pillars" class="section section--paper">
+<section id="program" class="section section--paper">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow eyebrow--blue">How We Work</span>
-      <h2>Two Connected Pillars</h2>
-      <p>From structured high school service-learning on the ground to systemic bridge-year policy nationwide.</p>
+      <span class="eyebrow eyebrow--blue">How It Works</span>
+      <h2>From High School Practice to National Policy</h2>
+      <p>Structure, proof, and a clear next step for high school students on the ground—backed by quantitative research and advocacy.</p>
     </div>
 
     <div class="grid-2">
-      <article class="pillar-card">
-        <span class="eyebrow">Pillar 01 &bull; High School Practice (Grades 9–12)</span>
+      <article class="program-card">
+        <span class="eyebrow">High School Service-Learning (Grades 9–12)</span>
         <h3>Structured ABCD Service-Learning &amp; Artifact Translation</h3>
         <p>
           Coaching, frameworks, and digital resources that guide high school students through implementing sustainable, Asset-Based Community Development (ABCD) projects—and translating verified outcomes into college- and career-ready artifacts.
         </p>
-        <ul class="pillar-list">
+        <ul class="program-list">
           <li>ABCD project design: community asset mapping, stakeholder listening, and local steward handoff plans</li>
           <li>Evidence-backed portfolio artifacts: resumes, Common App narratives, and advisor/counselor-ready verification summaries</li>
           <li>Practical coaching resources built for independent students, school clubs, and capstone requirements</li>
@@ -173,13 +173,13 @@ header-includes: |
         </div>
       </article>
 
-      <article class="pillar-card">
-        <span class="eyebrow eyebrow--gold">Pillar 02 &bull; Post-Graduation Policy (Ages 18–24)</span>
+      <article class="program-card">
+        <span class="eyebrow eyebrow--gold">Post-Graduation Research &amp; Policy (Ages 18–24)</span>
         <h3>National Paid Bridge-Year Policy &amp; Data</h3>
         <p>
-          Quantitative research, fiscal modeling, and civic advocacy making the policy case for a voluntary, living-wage national bridge year of service—backed by quality guardrails and state proof-of-concept benchmarks.
+          Quantitative research, fiscal modeling, and civic advocacy making the policy case for a voluntary, living-wage national bridge year of service—backed by quality guardrails and clear data benchmarks.
         </p>
-        <ul class="pillar-list">
+        <ul class="program-list">
           <li>Supply–demand and living-wage stipend modeling across states and metros</li>
           <li>Fiscal ROI analysis and program guardrails: mentorship, non-displacement, and portable credit</li>
           <li>Unified Action Network organizing for policy brief releases and legislative action</li>
@@ -218,20 +218,6 @@ header-includes: |
         <summary>Is Teen Service Project a placement program, employer, or school?</summary>
         <div class="faq-body">
           No. TSP does not place youth into paid jobs, operate host sites, or grant academic credit directly. We provide structured service-learning resources and the <a href="https://app.teenserviceproject.org" target="_blank" rel="noopener"><strong>TSP Workspace</strong><span class="sr-only"> (opens in a new tab)</span></a> for students documenting local projects, alongside public research advocating for expanded paid bridge-year funding.
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Why does TSP cite Maryland’s Service Year Option if your goal is national?</summary>
-        <div class="faq-body">
-          Maryland’s Service Year Option sets a concrete statutory floor ($15/hour minimum pay plus a $6,000 completion award), proving a state can pay recent graduates fairly rather than relying on unpaid volunteering. Our research tracks state models like Maryland’s to inform national bridge-year design.
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Is Teen Service Project a 501(c)(3) nonprofit or accepting donations?</summary>
-        <div class="faq-body">
-          No. Teen Service Project is an independent policy research, advocacy, and youth service-learning initiative. We are not a registered 501(c)(3) tax-exempt organization, and we do not solicit or accept financial donations.
         </div>
       </details>
 
