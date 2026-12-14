@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/concept_card_widget.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tsp_card.dart';
@@ -112,96 +113,108 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             .where((a) => a.bucket == _selectedBucketFilter)
             .toList();
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1080),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextButton.icon(
-                onPressed: () => context.go('/projects'),
-                icon: const Icon(Icons.arrow_back, size: 18),
-                label: const Text('Back to Scope & Projects'),
-              ),
-              const SizedBox(height: 8),
-              TspCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        StatusPill(
-                          status: project.status == 'active'
-                              ? 'in_progress'
-                              : 'completed',
-                          labelOverride: project.status == 'active'
-                              ? 'Active'
-                              : 'Completed',
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.civicGold,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: AppColors.lightText,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Text(
-                            'Stage ${project.currentStage} of 4',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.lightText,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          project.serviceTrack,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(project.title, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${project.partnerOrg} • ${loggedHours.toStringAsFixed(1)} / ${project.targetHours.toStringAsFixed(0)} hrs logged • ${project.mappedAssets.length} / 5 Assets',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final tab in const [
-                          (0, 'Overview & Charter'),
-                          (1, '5-Bucket Asset Map'),
-                          (2, 'Milestones'),
-                          (3, 'ABCD Curriculum Labs'),
-                        ])
-                          ChoiceChip(
-                            label: Text(tab.$2),
-                            selected: _selectedTab == tab.$1,
-                            onSelected: (_) =>
-                                setState(() => _selectedTab = tab.$1),
-                          ),
-                      ],
-                    ),
-                  ],
+    return Title(
+      title: '${project.title} — TSP Workspace',
+      color: AppColors.primary,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1080),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextButton.icon(
+                  onPressed: () => context.go('/projects'),
+                  icon: const ExcludeSemantics(
+                    child: Icon(Icons.arrow_back, size: 18),
+                  ),
+                  label: const Text('Back to Scope & Projects'),
                 ),
-              ),
+                const SizedBox(height: 8),
+                TspCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          StatusPill(
+                            status: project.status == 'active'
+                                ? 'in_progress'
+                                : 'completed',
+                            labelOverride: project.status == 'active'
+                                ? 'Active'
+                                : 'Completed',
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.civicGold,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: AppColors.lightText,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              'Stage ${project.currentStage} of 4',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.lightText,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            project.serviceTrack,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      TspHeading(
+                        project.title,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${project.partnerOrg} • ${loggedHours.toStringAsFixed(1)} / ${project.targetHours.toStringAsFixed(0)} hrs logged • ${project.mappedAssets.length} / 5 Assets',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final tab in const [
+                            (0, 'Overview & Charter'),
+                            (1, '5-Bucket Asset Map'),
+                            (2, 'Milestones'),
+                            (3, 'ABCD Curriculum Labs'),
+                          ])
+                            Semantics(
+                              selected: _selectedTab == tab.$1,
+                              label: '${tab.$2}, tab ${tab.$1 + 1} of 4',
+                              child: ChoiceChip(
+                                label: Text(tab.$2),
+                                selected: _selectedTab == tab.$1,
+                                onSelected: (_) =>
+                                    setState(() => _selectedTab = tab.$1),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 16),
 
               if (_selectedTab == 0) ...[
@@ -209,7 +222,10 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Community Need', style: theme.textTheme.titleMedium),
+                      TspHeading(
+                        'Community Need',
+                        style: theme.textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         project.communityNeed,
@@ -304,7 +320,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              TspHeading(
                                 '5-Bucket Community Asset Map (Modules 4–5)',
                                 style: theme.textTheme.titleLarge,
                               ),
@@ -440,11 +456,21 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Remove asset',
-                            onPressed: () => state.removeProjectAsset(
-                              project.id,
-                              asset.id,
-                            ),
+                            tooltip: 'Remove asset ${asset.name}',
+                            onPressed: () {
+                              state.removeProjectAsset(project.id, asset.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Removed "${asset.name}".'),
+                                  action: SnackBarAction(
+                                    label: 'Undo',
+                                    textColor: AppColors.civicGold,
+                                    onPressed: () =>
+                                        state.addProjectAsset(project.id, asset),
+                                  ),
+                                ),
+                              );
+                            },
                             icon: const Icon(Icons.delete_outline, size: 19),
                           ),
                         ],
@@ -455,14 +481,22 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               ],
 
               if (_selectedTab == 2) ...[
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 10,
                   children: [
-                    Text('Project Milestones', style: theme.textTheme.titleLarge),
-                    const Spacer(),
+                    TspHeading(
+                      'Project Milestones',
+                      style: theme.textTheme.titleLarge,
+                    ),
                     FilledButton.tonalIcon(
                       onPressed: () =>
                           _addMilestoneDialog(context, state, project),
-                      icon: const Icon(Icons.add, size: 18),
+                      icon: const ExcludeSemantics(
+                        child: Icon(Icons.add, size: 18),
+                      ),
                       label: const Text('Add Milestone'),
                     ),
                   ],
@@ -473,13 +507,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 10,
+                          runSpacing: 6,
                           children: [
-                            Expanded(
-                              child: Text(
-                                m.title,
-                                style: theme.textTheme.titleMedium,
-                              ),
+                            Text(
+                              m.title,
+                              style: theme.textTheme.titleMedium,
                             ),
                             Text(
                               '${m.currentCount} / ${m.targetCount} ${m.metricLabel}',
@@ -495,8 +530,10 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                           child: LinearProgressIndicator(
                             value: m.progress,
                             minHeight: 9,
-                            backgroundColor:
-                                theme.colorScheme.primary.withAlpha(28),
+                            backgroundColor: AppColors.lightText.withAlpha(45),
+                            semanticsLabel: '${m.title} milestone progress',
+                            semanticsValue:
+                                '${(m.progress * 100).round()}%',
                           ),
                         ),
                       ],
@@ -519,6 +556,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -585,7 +623,7 @@ class _CharterEditorCardState extends State<_CharterEditorCard> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              Text(
+              TspHeading(
                 'Community Steward & Sustainability Charter (Stage 3–4)',
                 style: theme.textTheme.titleMedium,
               ),
@@ -615,51 +653,37 @@ class _CharterEditorCardState extends State<_CharterEditorCard> {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Community steward name',
-                    hintText: 'e.g., Ms. Rosa Ortiz',
-                  ),
-                ),
+          TspResponsivePair(
+            first: TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Community steward name',
+                hintText: 'e.g., Ms. Rosa Ortiz',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _roleCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Steward role / title',
-                    hintText: 'e.g., Youth Services Librarian',
-                  ),
-                ),
+            ),
+            second: TextField(
+              controller: _roleCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Steward role / title',
+                hintText: 'e.g., Youth Services Librarian',
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _orgCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Partner organization',
-                  ),
-                ),
+          TspResponsivePair(
+            first: TextField(
+              controller: _orgCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Partner organization',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Steward email',
-                  ),
-                ),
+            ),
+            second: TextField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Steward email',
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -746,7 +770,7 @@ class _AdvisorEditorCardState extends State<_AdvisorEditorCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TspHeading(
             'Educator / Guidance Counselor',
             style: theme.textTheme.titleMedium,
           ),
@@ -756,34 +780,27 @@ class _AdvisorEditorCardState extends State<_AdvisorEditorCard> {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Advisor / counselor name',
-                    hintText: 'e.g., Ms. Elena Vance',
-                  ),
-                ),
+          TspResponsivePair(
+            first: TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Advisor / counselor name',
+                hintText: 'e.g., Ms. Elena Vance',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey(_role),
-                  initialValue: _role,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'School role'),
-                  items: [
-                    for (final r in ServiceProject.advisorRoles)
-                      DropdownMenuItem(value: r, child: Text(r)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _role = v);
-                  },
-                ),
-              ),
-            ],
+            ),
+            second: DropdownButtonFormField<String>(
+              key: ValueKey(_role),
+              initialValue: _role,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'School role'),
+              items: [
+                for (final r in ServiceProject.advisorRoles)
+                  DropdownMenuItem(value: r, child: Text(r)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _role = v);
+              },
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -825,15 +842,17 @@ class _MetaItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      width: 210,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 2),
-          Text(value, style: theme.textTheme.titleSmall),
-        ],
+    return MergeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 160, maxWidth: 260),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 2),
+            Text(value, style: theme.textTheme.titleSmall),
+          ],
+        ),
       ),
     );
   }
@@ -847,6 +866,7 @@ class _AddAssetDialog extends StatefulWidget {
 }
 
 class _AddAssetDialogState extends State<_AddAssetDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _noteCtrl = TextEditingController();
   String _bucket = CommunityAsset.buckets.first;
@@ -858,6 +878,18 @@ class _AddAssetDialogState extends State<_AddAssetDialog> {
     super.dispose();
   }
 
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pop(
+      CommunityAsset(
+        id: 'asset-${DateTime.now().millisecondsSinceEpoch}',
+        name: _nameCtrl.text.trim(),
+        bucket: _bucket,
+        strengthNote: _noteCtrl.text.trim(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -865,39 +897,47 @@ class _AddAssetDialogState extends State<_AddAssetDialog> {
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                key: ValueKey(_bucket),
-                initialValue: _bucket,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'ABCD Asset Bucket'),
-                items: [
-                  for (final b in CommunityAsset.buckets)
-                    DropdownMenuItem(value: b, child: Text(b)),
-                ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _bucket = v);
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Asset / resource name',
-                  hintText: 'e.g., School Library Study Room or Robotics Club',
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  key: ValueKey(_bucket),
+                  initialValue: _bucket,
+                  isExpanded: true,
+                  decoration:
+                      const InputDecoration(labelText: 'ABCD Asset Bucket'),
+                  items: [
+                    for (final b in CommunityAsset.buckets)
+                      DropdownMenuItem(value: b, child: Text(b)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _bucket = v);
+                  },
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _noteCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'How this strength supports the project',
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _nameCtrl,
+                  autofocus: true,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please enter an asset or resource name'
+                      : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Asset / resource name',
+                    hintText: 'e.g., School Library Study Room or Robotics Club',
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _noteCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'How this strength supports the project',
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -907,17 +947,7 @@ class _AddAssetDialogState extends State<_AddAssetDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () {
-            if (_nameCtrl.text.trim().isEmpty) return;
-            Navigator.of(context).pop(
-              CommunityAsset(
-                id: 'asset-${DateTime.now().millisecondsSinceEpoch}',
-                name: _nameCtrl.text.trim(),
-                bucket: _bucket,
-                strengthNote: _noteCtrl.text.trim(),
-              ),
-            );
-          },
+          onPressed: _save,
           child: const Text('Save Asset'),
         ),
       ],
@@ -933,6 +963,7 @@ class _AddMilestoneDialog extends StatefulWidget {
 }
 
 class _AddMilestoneDialogState extends State<_AddMilestoneDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _metricCtrl =
       TextEditingController(text: 'Participants');
@@ -946,45 +977,68 @@ class _AddMilestoneDialogState extends State<_AddMilestoneDialog> {
     super.dispose();
   }
 
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pop(
+      ProjectMilestone(
+        id: 'ms-${DateTime.now().millisecondsSinceEpoch}',
+        title: _titleCtrl.text.trim(),
+        metricLabel:
+            _metricCtrl.text.trim().isEmpty ? 'Outputs' : _metricCtrl.text.trim(),
+        targetCount: int.tryParse(_targetCtrl.text.trim()) ?? 10,
+        currentCount: 0,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Add Project Milestone'),
       content: SizedBox(
         width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Milestone title',
-                hintText: 'e.g., Run 5 neighborhood workshops',
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: TextField(
+                TextFormField(
+                  controller: _titleCtrl,
+                  autofocus: true,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please enter a milestone title'
+                      : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Milestone title',
+                    hintText: 'e.g., Run 5 neighborhood workshops',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TspResponsivePair(
+                  breakpoint: 360,
+                  firstFlex: 2,
+                  secondFlex: 1,
+                  first: TextFormField(
                     controller: _metricCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Metric label',
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 100,
-                  child: TextField(
+                  second: TextFormField(
                     controller: _targetCtrl,
                     keyboardType: TextInputType.number,
+                    validator: (v) {
+                      final n = int.tryParse(v?.trim() ?? '');
+                      if (n == null || n <= 0) return 'Enter > 0';
+                      return null;
+                    },
                     decoration: const InputDecoration(labelText: 'Goal'),
                   ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
       actions: [
@@ -993,20 +1047,7 @@ class _AddMilestoneDialogState extends State<_AddMilestoneDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () {
-            if (_titleCtrl.text.trim().isEmpty) return;
-            Navigator.of(context).pop(
-              ProjectMilestone(
-                id: 'ms-${DateTime.now().millisecondsSinceEpoch}',
-                title: _titleCtrl.text.trim(),
-                metricLabel: _metricCtrl.text.trim().isEmpty
-                    ? 'Outputs'
-                    : _metricCtrl.text.trim(),
-                targetCount: int.tryParse(_targetCtrl.text.trim()) ?? 10,
-                currentCount: 0,
-              ),
-            );
-          },
+          onPressed: _save,
           child: const Text('Add'),
         ),
       ],

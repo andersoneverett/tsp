@@ -52,7 +52,7 @@ header-includes: |
           Quantifies funded federal (AmeriCorps) and state service-year slots against the ~3.7 million annual U.S. high school graduating class and youth labor-market transitions—showing where access bottlenecks hit hardest.
         </p>
         <p style="font-size: 0.88rem;">
-          <strong>Planned outputs:</strong> National &amp; state slot-to-graduate ratio tables, interactive metro scarcity chart, and public methodology notes. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+          <strong>Planned outputs:</strong> National &amp; state slot-to-graduate ratio tables, interactive metro scarcity chart, and public methodology notes. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 01: Bridge-Year Slot Scarcity</span> &rarr;</strong></a>
         </p>
       </article>
 
@@ -66,7 +66,7 @@ header-includes: |
           Compares traditional living allowances against county-level MIT Living Wage and fair-market rent benchmarks to measure which young adults can afford to serve without family financial backing.
         </p>
         <p style="font-size: 0.88rem;">
-          <strong>Planned outputs:</strong> Effective hourly pay index across states, net stipend shortfall estimates, and living-wage cost projections. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+          <strong>Planned outputs:</strong> Effective hourly pay index across states, net stipend shortfall estimates, and living-wage cost projections. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 02: Stipend Affordability</span> &rarr;</strong></a>
         </p>
       </article>
 
@@ -80,7 +80,7 @@ header-includes: |
           Analyzes Maryland’s statutory $15/hour minimum wage and $6,000 completion award alongside per-participant fiscal costs, downstream workforce/higher-ed returns, and program quality guardrails (mentorship and non-displacement).
         </p>
         <p style="font-size: 0.88rem;">
-          <strong>Planned outputs:</strong> State policy matrix, per-participant fiscal ROI breakdown, and quality guardrail benchmarks. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+          <strong>Planned outputs:</strong> State policy matrix, per-participant fiscal ROI breakdown, and quality guardrail benchmarks. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 03: Maryland Service Year Option</span> &rarr;</strong></a>
         </p>
       </article>
 
@@ -94,7 +94,7 @@ header-includes: |
           Examines how high school service-learning and post-graduation bridge years can pair ABCD community handoff standards with verified competency records—ensuring youth service produces durable local impact and recognized credit with employers and colleges.
         </p>
         <p style="font-size: 0.88rem;">
-          <strong>Planned outputs:</strong> Portable credentialing framework, advisor/employer verification rubric, and state/federal recognition standards. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+          <strong>Planned outputs:</strong> Portable credentialing framework, advisor/employer verification rubric, and state/federal recognition standards. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 04: Portable Service Credentials</span> &rarr;</strong></a>
         </p>
       </article>
     </div>
@@ -127,9 +127,12 @@ header-includes: |
           Join our single Action Network list to receive each published policy brief, data notes, and paid-service advocacy updates.
         </p>
       </div>
-      <div>
+      <div role="region" aria-label="Research release signup form">
         <div id="can-form-area-join-teen-service-project"></div>
         <script src="https://actionnetwork.org/widgets/v6/form/join-teen-service-project?format=js&amp;source=widget"></script>
+        <noscript>
+          <p>JavaScript is required for the embedded form. Email <a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a> to receive policy brief alerts.</p>
+        </noscript>
       </div>
     </div>
   </div>

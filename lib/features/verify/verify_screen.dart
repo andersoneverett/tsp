@@ -5,6 +5,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/external_links.dart';
 import '../../core/utils/web_print.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tsp_card.dart';
 import '../../models/models.dart';
@@ -123,8 +124,11 @@ class _VerifyScreenState extends State<VerifyScreen> {
     final state = AppStateScope.of(context);
     final theme = Theme.of(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.warmPaper,
+    return Title(
+      title: 'Service Verification — Teen Service Project',
+      color: AppColors.primary,
+      child: Scaffold(
+        backgroundColor: AppColors.warmPaper,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -144,7 +148,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CircularProgressIndicator(),
+                              CircularProgressIndicator(
+                                semanticsLabel: 'Loading verification record',
+                              ),
                               SizedBox(height: 14),
                               Text('Loading verification record...'),
                             ],
@@ -194,6 +200,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -217,45 +224,22 @@ class _VerifyScreenState extends State<VerifyScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.brandBlue,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.lightText, width: 2),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.lightText,
-                      offset: Offset(3, 3),
+              const TspBrandMark(fontSize: 16),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TspHeading(
+                      'Service-Learning Verification',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      'Zero-account Community Steward & Advisor sign-off',
+                      style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
-                child: const Text(
-                  'tsp',
-                  style: TextStyle(
-                    fontFamily: 'Carter One',
-                    color: AppColors.lightText,
-                    fontSize: 16,
-                    height: 1.1,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Service-Learning Verification',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  Text(
-                    'Zero-account Community Steward & Advisor sign-off',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
               ),
             ],
           ),
@@ -282,10 +266,10 @@ class _VerifyScreenState extends State<VerifyScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: accent, size: 28),
+              ExcludeSemantics(child: Icon(icon, color: accent, size: 28)),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(title, style: theme.textTheme.headlineSmall),
+                child: TspHeading(title, style: theme.textTheme.headlineSmall),
               ),
             ],
           ),
@@ -324,23 +308,40 @@ class _VerifyScreenState extends State<VerifyScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.verified_rounded,
-                          color: AppColors.secondary,
-                          size: 28,
+                        const ExcludeSemantics(
+                          child: Icon(
+                            Icons.verified_rounded,
+                            color: AppColors.secondary,
+                            size: 28,
+                          ),
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          _justVerified
-                              ? 'Verification Confirmed & Recorded'
-                              : 'Service Record Verified',
-                          style: theme.textTheme.titleLarge,
+                        Flexible(
+                          child: TspHeading(
+                            _justVerified
+                                ? 'Verification Confirmed & Recorded'
+                                : 'Service Record Verified',
+                            style: theme.textTheme.titleLarge,
+                          ),
                         ),
                       ],
                     ),
                     OutlinedButton.icon(
                       onPressed: () {
-                        final printed = triggerBrowserPrint();
+                        final receiptText =
+                            'Student: ${req.studentName}\n'
+                            'Project: ${req.projectTitle} (${req.partnerOrg})\n'
+                            'Term: ${req.dateRange}\n'
+                            'Verified Hours: ${req.snapshotTotalHours.toStringAsFixed(1)} hrs\n'
+                            'Verified By: ${req.signedName}'
+                            '${req.verifierTitle.isNotEmpty ? ', ${req.verifierTitle}' : ''}'
+                            '${req.verifierOrg.isNotEmpty ? ' (${req.verifierOrg})' : ''}\n'
+                            'Verification ID: ${req.shortId}'
+                            '${req.endorsementNote.trim().isNotEmpty ? '\n\nEndorsement Note:\n${req.endorsementNote.trim()}' : ''}';
+                        final printed = triggerBrowserPrint(
+                          title: 'Service Verification Receipt — ${req.projectTitle}',
+                          textContent: receiptText,
+                        );
                         if (!printed && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -351,7 +352,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
                           );
                         }
                       },
-                      icon: const Icon(Icons.print_outlined, size: 17),
+                      icon: const ExcludeSemantics(
+                        child: Icon(Icons.print_outlined, size: 17),
+                      ),
                       label: const Text('Print / Save PDF'),
                     ),
                   ],
@@ -410,7 +413,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  Text(
+                  TspHeading(
                     'Frozen Project Verification Snapshot',
                     style: theme.textTheme.titleLarge,
                   ),
@@ -522,14 +525,16 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 for (final item in req.evidenceHighlights)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('• '),
-                        Expanded(
-                          child: Text(item, style: theme.textTheme.bodyMedium),
-                        ),
-                      ],
+                    child: MergeSemantics(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const ExcludeSemantics(child: Text('• ')),
+                          Expanded(
+                            child: Text(item, style: theme.textTheme.bodyMedium),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -544,7 +549,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TspHeading(
                   'Adult Electronic Sign-Off',
                   style: theme.textTheme.titleLarge,
                 ),
@@ -589,11 +594,15 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 ),
                 if (_submitError != null) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    _submitError!,
-                    style: const TextStyle(
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.w700,
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Text(
+                      _submitError!,
+                      style: const TextStyle(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -633,13 +642,21 @@ class _VerifyScreenState extends State<VerifyScreen> {
         Wrap(
           spacing: 8,
           children: [
-            TextButton(
-              onPressed: () => TspUrls.openExternal(TspUrls.privacy),
-              child: const Text('Privacy Policy'),
+            Semantics(
+              link: true,
+              hint: 'Opens in new window',
+              child: TextButton(
+                onPressed: () => TspUrls.openExternal(TspUrls.privacy),
+                child: const Text('Privacy Policy'),
+              ),
             ),
-            TextButton(
-              onPressed: () => TspUrls.openExternal(TspUrls.terms),
-              child: const Text('Terms of Use'),
+            Semantics(
+              link: true,
+              hint: 'Opens in new window',
+              child: TextButton(
+                onPressed: () => TspUrls.openExternal(TspUrls.terms),
+                child: const Text('Terms of Use'),
+              ),
             ),
           ],
         ),
@@ -677,23 +694,25 @@ class _SnapshotGrid extends StatelessWidget {
           runSpacing: 12,
           children: [
             for (final item in items)
-              SizedBox(
-                width: itemWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.$1.toUpperCase(),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            letterSpacing: 0.6,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item.$2.trim().isNotEmpty ? item.$2 : '—',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ],
+              MergeSemantics(
+                child: SizedBox(
+                  width: itemWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.$1.toUpperCase(),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              letterSpacing: 0.6,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.$2.trim().isNotEmpty ? item.$2 : '—',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],

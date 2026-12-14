@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class ProgressRing extends StatelessWidget {
   const ProgressRing({
     super.key,
@@ -10,6 +12,7 @@ class ProgressRing extends StatelessWidget {
     this.strokeWidth = 6.5,
     this.color,
     this.label,
+    this.semanticLabel,
   });
 
   final double progress;
@@ -17,6 +20,7 @@ class ProgressRing extends StatelessWidget {
   final double strokeWidth;
   final Color? color;
   final String? label;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -24,30 +28,44 @@ class ProgressRing extends StatelessWidget {
     final activeColor = color ?? theme.colorScheme.primary;
     final clamped = progress.clamp(0.0, 1.0);
     final pctText = label ?? '${(clamped * 100).round()}%';
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final effectiveSize = size * textScale.clamp(1.0, 1.35);
 
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: Size(size, size),
-            painter: _RingPainter(
-              progress: clamped,
-              strokeWidth: strokeWidth,
-              activeColor: activeColor,
-              trackColor: activeColor.withAlpha(36),
-            ),
+    return Semantics(
+      label: semanticLabel ?? 'Progress',
+      value: pctText,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: effectiveSize,
+          height: effectiveSize,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                size: Size(effectiveSize, effectiveSize),
+                painter: _RingPainter(
+                  progress: clamped,
+                  strokeWidth: strokeWidth,
+                  activeColor: activeColor,
+                  trackColor: AppColors.lightText.withAlpha(55),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(strokeWidth + 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    pctText,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: size * 0.22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          Text(
-            pctText,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontSize: size * 0.22,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

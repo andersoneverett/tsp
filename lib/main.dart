@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +13,9 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
   configureUrlStrategy();
 
   try {
@@ -79,6 +84,7 @@ class _TspAppState extends State<TspApp> {
             title: 'TSP — Teen Service Project',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
+            highContrastTheme: AppTheme.highContrastLight,
             routerConfig: _router,
           );
         },

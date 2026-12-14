@@ -183,102 +183,118 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+          Semantics(
+            button: true,
+            expanded: _expanded,
+            label:
+                '${c.moduleBadge}, ${c.title}, ${isSaved ? 'completed' : 'not started'}',
+            hint: _expanded ? 'Collapse lab' : 'Expand lab',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSaved
-                                  ? const Color(0xFFCCFBF1)
-                                  : AppColors.brandBlue.withAlpha(55),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.lightText,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  isSaved
-                                      ? Icons.check_circle
-                                      : Icons.menu_book_outlined,
-                                  size: 14,
-                                  color: isSaved
-                                      ? AppColors.secondary
-                                      : AppColors.lightText,
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
                                 ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  c.moduleBadge.toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w900,
+                                decoration: BoxDecoration(
+                                  color: isSaved
+                                      ? const Color(0xFFCCFBF1)
+                                      : AppColors.brandBlue.withAlpha(55),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
                                     color: AppColors.lightText,
+                                    width: 1.5,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            c.readTime,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (c.id == ConceptCardCatalog.stage2Assets)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: widget.project.mappedAssets.length >= 5
-                                    ? const Color(0xFFCCFBF1)
-                                    : AppColors.civicGold,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: AppColors.lightText,
-                                  width: 1.4,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ExcludeSemantics(
+                                      child: Icon(
+                                        isSaved
+                                            ? Icons.check_circle
+                                            : Icons.menu_book_outlined,
+                                        size: 14,
+                                        color: isSaved
+                                            ? AppColors.secondary
+                                            : AppColors.lightText,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Text(
+                                        c.moduleBadge.toUpperCase(),
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.lightText,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Text(
-                                '${widget.project.mappedAssets.length} / 5 Assets Documented',
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.lightText,
+                              Text(
+                                c.readTime,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ),
+                              if (c.id == ConceptCardCatalog.stage2Assets)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: widget.project.mappedAssets.length >= 5
+                                        ? const Color(0xFFCCFBF1)
+                                        : AppColors.civicGold,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: AppColors.lightText,
+                                      width: 1.4,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${widget.project.mappedAssets.length} / 5 Assets Documented',
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.lightText,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(c.title, style: theme.textTheme.titleMedium),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(c.title, style: theme.textTheme.titleMedium),
-                    ],
-                  ),
+                    ),
+                    ExcludeSemantics(
+                      child: Icon(
+                        _expanded ? Icons.expand_less : Icons.expand_more,
+                        size: 22,
+                      ),
+                    ),
+                  ],
                 ),
-                Icon(
-                  _expanded ? Icons.expand_less : Icons.expand_more,
-                  size: 22,
-                ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -338,40 +354,46 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
                   ),
                   if (selectedOption != null) ...[
                     const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: selectedOption.isCorrect
-                            ? const Color(0xFFCCFBF1)
-                            : AppColors.civicGold.withAlpha(110),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.lightText,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            selectedOption.isCorrect
-                                ? Icons.check_circle_outline
-                                : Icons.info_outline,
-                            size: 17,
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: selectedOption.isCorrect
+                              ? const Color(0xFFCCFBF1)
+                              : AppColors.civicGold.withAlpha(110),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
                             color: AppColors.lightText,
+                            width: 1.5,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              selectedOption.feedback,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
+                                selectedOption.isCorrect
+                                    ? Icons.check_circle_outline
+                                    : Icons.info_outline,
+                                size: 17,
                                 color: AppColors.lightText,
-                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                selectedOption.feedback,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.lightText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -431,13 +453,19 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
               )
             else ...[
               for (final prompt in c.prompts) ...[
-                Text(prompt.label, style: theme.textTheme.labelLarge),
+                ExcludeSemantics(
+                  child: Text(prompt.label, style: theme.textTheme.labelLarge),
+                ),
                 const SizedBox(height: 6),
-                TextField(
-                  controller: _controllers[prompt.key],
-                  maxLines: 2,
-                  onChanged: (_) => _scheduleAutoSave(),
-                  decoration: InputDecoration(hintText: prompt.hint),
+                Semantics(
+                  label: prompt.label,
+                  textField: true,
+                  child: TextField(
+                    controller: _controllers[prompt.key],
+                    maxLines: 2,
+                    onChanged: (_) => _scheduleAutoSave(),
+                    decoration: InputDecoration(hintText: prompt.hint),
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -452,16 +480,24 @@ class _EmbeddedConceptCardState extends State<EmbeddedConceptCard> {
                     label: const Text('Save to Project'),
                   ),
                   if (_isSaving)
-                    _SaveStatusBadge(
-                      label: 'Saving...',
-                      backgroundColor: AppColors.civicGold.withAlpha(90),
-                      icon: Icons.sync,
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: _SaveStatusBadge(
+                        label: 'Saving...',
+                        backgroundColor: AppColors.civicGold.withAlpha(90),
+                        icon: Icons.sync,
+                      ),
                     )
                   else if (_showSavedBadge || isSaved)
-                    const _SaveStatusBadge(
-                      label: 'All changes saved',
-                      backgroundColor: Color(0xFFCCFBF1),
-                      icon: Icons.cloud_done_outlined,
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: const _SaveStatusBadge(
+                        label: 'All changes saved',
+                        backgroundColor: Color(0xFFCCFBF1),
+                        icon: Icons.cloud_done_outlined,
+                      ),
                     ),
                 ],
               ),
@@ -526,41 +562,55 @@ class _QuickCheckChoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.civicGold : AppColors.lightSurface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: AppColors.lightText,
-            width: isSelected ? 2 : 1.5,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              size: 18,
-              color: AppColors.lightText,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                option.label,
-                style: theme.textTheme.bodySmall?.copyWith(
+    return Semantics(
+      container: true,
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      checked: isSelected,
+      selected: isSelected,
+      label: option.label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: ExcludeSemantics(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.civicGold : AppColors.lightSurface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
                   color: AppColors.lightText,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  width: isSelected ? 2 : 1.5,
                 ),
               ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    isSelected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: AppColors.lightText,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      option.label,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.lightText,
+                        fontWeight:
+                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -29,7 +29,7 @@ header-includes: |
 
     <aside class="hero-card" aria-label="National context snapshot">
       <div class="hero-card-tag">The Continuum</div>
-      <h3>Closing the Post-Graduation Cliff</h3>
+      <h2 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 1.3rem; line-height: 1.2; text-transform: none; margin: 0;">Closing the Post-Graduation Cliff</h2>
       <div class="hero-stat-list">
         <div class="hero-stat-row">
           <strong>~3.7 Million</strong>
@@ -48,8 +48,9 @@ header-includes: |
   </div>
 </section>
 
-<div class="ticker-wrap" aria-hidden="true">
-  <div class="ticker-track">
+<div class="ticker-wrap">
+  <button type="button" class="ticker-pause-btn" aria-pressed="false">Pause ticker</button>
+  <div class="ticker-track" aria-hidden="true">
     <span><span class="ticker-dot">&bull;</span> ABCD-Rooted Service-Learning</span>
     <span><span class="ticker-dot">&bull;</span> College &amp; Career Ready Artifacts</span>
     <span><span class="ticker-dot">&bull;</span> Close the Post-Graduation Cliff</span>
@@ -65,6 +66,7 @@ header-includes: |
   <div class="container">
     <div class="vision-box">
       <span class="eyebrow eyebrow--gold">Our Mission</span>
+      <h2 class="sr-only">Our Mission</h2>
       <p class="vision-quote">
         “Expanding access to paid service years for youth through research, advocacy, and local action.”
       </p>
@@ -215,7 +217,7 @@ header-includes: |
       <details class="faq-item">
         <summary>Is Teen Service Project a placement program, employer, or school?</summary>
         <div class="faq-body">
-          No. TSP does not place youth into paid jobs, operate host sites, or grant academic credit directly. We provide structured service-learning resources and the <a href="https://app.teenserviceproject.org" target="_blank" rel="noopener"><strong>TSP Workspace</strong></a> for students documenting local projects, alongside public research advocating for expanded paid bridge-year funding.
+          No. TSP does not place youth into paid jobs, operate host sites, or grant academic credit directly. We provide structured service-learning resources and the <a href="https://app.teenserviceproject.org" target="_blank" rel="noopener"><strong>TSP Workspace</strong><span class="sr-only"> (opens in a new tab)</span></a> for students documenting local projects, alongside public research advocating for expanded paid bridge-year funding.
         </div>
       </details>
 
@@ -257,9 +259,12 @@ header-includes: |
         </p>
       </div>
 
-      <div>
+      <div role="region" aria-label="Action Network email signup form">
         <div id="can-form-area-join-teen-service-project"></div>
         <script src="https://actionnetwork.org/widgets/v6/form/join-teen-service-project?format=js&amp;source=widget"></script>
+        <noscript>
+          <p>JavaScript is required for the embedded form. Email <a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a> to join the Teen Service Project list.</p>
+        </noscript>
       </div>
     </div>
   </div>

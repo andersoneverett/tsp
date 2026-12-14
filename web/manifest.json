@@ -6,7 +6,7 @@
   "background_color": "#F4F1EA",
   "theme_color": "#4AA1F2",
   "description": "Guided service-learning and bridge-year portal helping youth ages 16–24 scope community projects, log milestone check-ins, and build resume and college artifacts.",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
     {

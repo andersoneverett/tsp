@@ -51,8 +51,10 @@ website:
 
 format:
   html:
+    lang: en
     theme: none
     css: /assets/css/site.css
     toc: false
     include-in-header: _includes/head.html
+    include-before-body: _includes/skip-link.html
     include-after-body: _includes/nav-toggle.html

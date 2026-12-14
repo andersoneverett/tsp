@@ -2,18 +2,60 @@
   (function () {
     var btn = document.querySelector('.navbar-toggler, .nav-toggle');
     var nav = document.querySelector('.navbar-collapse') || document.getElementById('primary-nav');
-    if (!btn || !nav) return;
-    btn.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      nav.classList.toggle('show', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    var links = nav.querySelectorAll('a');
-    for (var i = 0; i < links.length; i++) {
-      links[i].addEventListener('click', function () {
-        nav.classList.remove('is-open', 'show');
-        btn.setAttribute('aria-expanded', 'false');
+    if (btn && nav) {
+      if (!btn.getAttribute('aria-label') && btn.classList.contains('navbar-toggler')) {
+        btn.setAttribute('aria-label', 'Toggle navigation menu');
+      }
+      function setOpen(open, returnFocus) {
+        nav.classList.toggle('is-open', open);
+        nav.classList.toggle('show', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && returnFocus) {
+          btn.focus();
+        }
+      }
+      btn.addEventListener('click', function () {
+        var isOpen = nav.classList.contains('is-open') || nav.classList.contains('show');
+        setOpen(!isOpen, false);
       });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && (nav.classList.contains('is-open') || nav.classList.contains('show'))) {
+          setOpen(false, true);
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if ((nav.classList.contains('is-open') || nav.classList.contains('show')) &&
+            !nav.contains(e.target) && !btn.contains(e.target)) {
+          setOpen(false, false);
+        }
+      });
+      var links = nav.querySelectorAll('a');
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener('click', function () {
+          setOpen(false, false);
+        });
+      }
+    }
+
+    var pauseBtn = document.querySelector('.ticker-pause-btn');
+    var tickerTrack = document.querySelector('.ticker-track');
+    if (pauseBtn && tickerTrack) {
+      pauseBtn.addEventListener('click', function () {
+        var paused = tickerTrack.classList.toggle('is-paused');
+        pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        pauseBtn.textContent = paused ? 'Play ticker' : 'Pause ticker';
+      });
+    }
+
+    var externalLinks = document.querySelectorAll('a[target="_blank"]');
+    for (var j = 0; j < externalLinks.length; j++) {
+      var a = externalLinks[j];
+      if (!a.querySelector('.sr-only')) {
+        var span = document.createElement('span');
+        span.className = 'sr-only';
+        span.textContent = ' (opens in a new tab)';
+        a.appendChild(span);
+      }
     }
   })();
 </script>

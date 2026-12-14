@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/concept_card_widget.dart';
 import '../../core/widgets/progress_ring.dart';
 import '../../core/widgets/tsp_card.dart';
@@ -27,6 +28,9 @@ class HomeScreen extends StatelessWidget {
         ? state.checkInsForProject(project.id)
         : state.checkIns;
 
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final greetingTextScale = textScale;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Center(
@@ -49,12 +53,27 @@ class HomeScreen extends StatelessWidget {
                           spacing: 10,
                           runSpacing: 6,
                           children: [
-                            Text(
-                              'Hey ${user.firstName} 👋',
-                              style: theme.textTheme.headlineMedium,
+                            Semantics(
+                              header: true,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      'Hey ${user.firstName}',
+                                      style: theme.textTheme.headlineMedium,
+                                    ),
+                                  ),
+                                  const ExcludeSemantics(
+                                    child: Text(
+                                      ' 👋',
+                                      style: TextStyle(fontSize: 24),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             Chip(
-                              visualDensity: VisualDensity.compact,
                               label: Text(
                                 user.serviceTrack,
                                 style: const TextStyle(
@@ -64,7 +83,6 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             Chip(
-                              visualDensity: VisualDensity.compact,
                               label: Text(
                                 'Class of ${user.targetTransitionYear}',
                                 style: const TextStyle(fontSize: 12),
@@ -124,8 +142,9 @@ class HomeScreen extends StatelessWidget {
                       ],
                     );
 
-                    final rings = Row(
-                      mainAxisSize: MainAxisSize.min,
+                    final rings = Wrap(
+                      spacing: 18,
+                      runSpacing: 12,
                       children: [
                         _HeroMetricRing(
                           progress: hoursProgress,
@@ -135,7 +154,6 @@ class HomeScreen extends StatelessWidget {
                               ? '${totalHours.toStringAsFixed(1)}/${project.targetHours.toStringAsFixed(0)}h'
                               : '0h',
                         ),
-                        const SizedBox(width: 18),
                         _HeroMetricRing(
                           progress: project?.milestoneProgress ?? 0,
                           color: AppColors.secondary,
@@ -147,7 +165,7 @@ class HomeScreen extends StatelessWidget {
                       ],
                     );
 
-                    if (isNarrow) {
+                    if (isNarrow || greetingTextScale > 1.35) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -181,7 +199,7 @@ class HomeScreen extends StatelessWidget {
                       spacing: 10,
                       runSpacing: 6,
                       children: [
-                        Text(
+                        TspHeading(
                           '4-Stage ABCD Curriculum Tracker (Modules 1–11)',
                           style: theme.textTheme.titleMedium,
                         ),
@@ -351,13 +369,20 @@ class _HeroMetricRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      children: [
-        ProgressRing(progress: progress, size: 68, color: color),
-        const SizedBox(height: 6),
-        Text(title, style: theme.textTheme.labelLarge),
-        Text(subtitle, style: theme.textTheme.bodySmall),
-      ],
+    return MergeSemantics(
+      child: Column(
+        children: [
+          ProgressRing(
+            progress: progress,
+            size: 68,
+            color: color,
+            semanticLabel: title,
+          ),
+          const SizedBox(height: 6),
+          Text(title, style: theme.textTheme.labelLarge),
+          Text(subtitle, style: theme.textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }
@@ -382,67 +407,80 @@ class _StageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isComplete
-              ? const Color(0xFFF0FDFA)
-              : isActive
-                  ? const Color(0xFFFFFBEB)
-                  : AppColors.warmPaper,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColors.lightText,
-            width: isActive ? 2.2 : 1.5,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    final statusWord = isComplete
+        ? 'completed'
+        : isActive
+            ? 'current next step'
+            : 'not started';
+
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: '$title, $statusWord. $detail',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isComplete
+                  ? const Color(0xFFF0FDFA)
+                  : isActive
+                      ? const Color(0xFFFFFBEB)
+                      : AppColors.warmPaper,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.lightText,
+                width: isActive ? 2.2 : 1.5,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: isComplete
-                      ? AppColors.secondary
-                      : isActive
-                          ? AppColors.civicGold
-                          : AppColors.brandBlue,
-                  child: Text(
-                    step,
-                    style: TextStyle(
-                      color: isComplete ? Colors.white : AppColors.lightText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 13,
+                      backgroundColor: isComplete
+                          ? AppColors.secondary
+                          : isActive
+                              ? AppColors.civicGold
+                              : AppColors.brandBlue,
+                      child: Text(
+                        step,
+                        style: TextStyle(
+                          color: isComplete ? Colors.white : AppColors.lightText,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
-                  ),
+                    const Spacer(),
+                    if (isComplete)
+                      const Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: AppColors.secondary,
+                      )
+                    else if (isActive)
+                      const Text(
+                        'NEXT',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.lightText,
+                        ),
+                      ),
+                  ],
                 ),
-                const Spacer(),
-                if (isComplete)
-                  const Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: AppColors.secondary,
-                  )
-                else if (isActive)
-                  const Text(
-                    'NEXT',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.lightText,
-                    ),
-                  ),
+                const SizedBox(height: 8),
+                Text(title, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 3),
+                Text(detail, style: theme.textTheme.bodySmall),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(title, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 3),
-            Text(detail, style: theme.textTheme.bodySmall),
-          ],
+          ),
         ),
       ),
     );
@@ -467,13 +505,15 @@ class _RecentCheckInsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(
-                  'Recent Milestone Check-Ins',
-                  style: theme.textTheme.titleLarge,
-                ),
+              TspHeading(
+                'Recent Milestone Check-Ins',
+                style: theme.textTheme.titleLarge,
               ),
               TextButton(
                 onPressed: onOpenCheckIns,
@@ -526,7 +566,10 @@ class _RecentCheckInsCard extends StatelessWidget {
                     Text(
                       recent[i].stakeholderInsight,
                       style: theme.textTheme.bodySmall,
-                      maxLines: 2,
+                      maxLines:
+                          (MediaQuery.textScalerOf(context).scale(14) / 14) > 1.3
+                              ? 5
+                              : 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -551,7 +594,7 @@ class _QuickConceptsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TspHeading(
             '4-Stage ABCD Curriculum Labs (Modules 1–11)',
             style: theme.textTheme.titleLarge,
           ),

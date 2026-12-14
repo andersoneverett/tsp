@@ -20,10 +20,11 @@
   <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container nav-bar">
       <a class="brand-mark" href="/" aria-label="Teen Service Project Home">
-        <span class="brand-badge">tsp</span>
+        <span class="brand-badge" aria-hidden="true">tsp</span>
         <span class="brand-name">Teen Service Project</span>
       </a>
 
@@ -40,7 +41,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero section--paper">
       <div class="container">
         <span class="eyebrow eyebrow--blue">Pillar 02 &bull; Policy Analysis &amp; Data</span>
@@ -74,7 +75,7 @@
               Quantifies funded federal (AmeriCorps) and state service-year slots against the ~3.7 million annual U.S. high school graduating class and youth labor-market transitions—showing where access bottlenecks hit hardest.
             </p>
             <p style="font-size: 0.88rem;">
-              <strong>Planned outputs:</strong> National &amp; state slot-to-graduate ratio tables, interactive metro scarcity chart, and public methodology notes. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+              <strong>Planned outputs:</strong> National &amp; state slot-to-graduate ratio tables, interactive metro scarcity chart, and public methodology notes. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 01: Bridge-Year Slot Scarcity</span> &rarr;</strong></a>
             </p>
           </article>
 
@@ -88,7 +89,7 @@
               Compares traditional living allowances against county-level MIT Living Wage and fair-market rent benchmarks to measure which young adults can afford to serve without family financial backing.
             </p>
             <p style="font-size: 0.88rem;">
-              <strong>Planned outputs:</strong> Effective hourly pay index across states, net stipend shortfall estimates, and living-wage cost projections. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+              <strong>Planned outputs:</strong> Effective hourly pay index across states, net stipend shortfall estimates, and living-wage cost projections. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 02: Stipend Affordability</span> &rarr;</strong></a>
             </p>
           </article>
 
@@ -102,7 +103,7 @@
               Analyzes Maryland’s statutory $15/hour minimum wage and $6,000 completion award alongside per-participant fiscal costs, downstream workforce/higher-ed returns, and program quality guardrails (mentorship and non-displacement).
             </p>
             <p style="font-size: 0.88rem;">
-              <strong>Planned outputs:</strong> State policy matrix, per-participant fiscal ROI breakdown, and quality guardrail benchmarks. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+              <strong>Planned outputs:</strong> State policy matrix, per-participant fiscal ROI breakdown, and quality guardrail benchmarks. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 03: Maryland Service Year Option</span> &rarr;</strong></a>
             </p>
           </article>
 
@@ -116,7 +117,7 @@
               Examines how high school service-learning and post-graduation bridge years can pair ABCD community handoff standards with verified competency records—ensuring youth service produces durable local impact and recognized credit with employers and colleges.
             </p>
             <p style="font-size: 0.88rem;">
-              <strong>Planned outputs:</strong> Portable credentialing framework, advisor/employer verification rubric, and state/federal recognition standards. <a href="/#join"><strong>Get notified when published &rarr;</strong></a>
+              <strong>Planned outputs:</strong> Portable credentialing framework, advisor/employer verification rubric, and state/federal recognition standards. <a href="/#join"><strong>Get notified when published<span class="sr-only"> about Track 04: Portable Service Credentials</span> &rarr;</strong></a>
             </p>
           </article>
         </div>
@@ -133,9 +134,12 @@
               Join our single Action Network list to receive each published policy brief, data notes, and paid-service advocacy updates.
             </p>
           </div>
-          <div>
+          <div role="region" aria-label="Research release signup form">
             <div id="can-form-area-join-teen-service-project"></div>
             <script src="https://actionnetwork.org/widgets/v6/form/join-teen-service-project?format=js&amp;source=widget"></script>
+            <noscript>
+              <p>JavaScript is required for the embedded form. Email <a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a> to receive policy brief alerts.</p>
+            </noscript>
           </div>
         </div>
       </div>
@@ -146,21 +150,21 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand-mark" href="/">
-            <span class="brand-badge">tsp</span>
+          <a class="brand-mark" href="/" aria-label="Teen Service Project Home">
+            <span class="brand-badge" aria-hidden="true">tsp</span>
             <span class="brand-name" style="color: var(--tsp-white);">Teen Service Project</span>
           </a>
           <p style="margin-top: 14px; color: #CBD5E1; max-width: 380px;">
             Expanding access to paid service years for youth through research, advocacy, and local action.
           </p>
           <div class="social-row">
-            <a class="social-pill" href="https://www.instagram.com/teenserviceproject/" target="_blank" rel="noopener">Instagram</a>
-            <a class="social-pill" href="https://www.facebook.com/teenserviceproject" target="_blank" rel="noopener">Facebook</a>
+            <a class="social-pill" href="https://www.instagram.com/teenserviceproject/" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="social-pill" href="https://www.facebook.com/teenserviceproject" target="_blank" rel="noopener">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
         </div>
 
         <div>
-          <h3 style="font-size: 1rem; color: var(--tsp-white);">Explore</h3>
+          <h2 class="footer-heading">Explore</h2>
           <ul class="footer-links">
             <li><a href="/">Home</a></li>
             <li><a href="/research/">Research &amp; Policy Briefs</a></li>
@@ -169,9 +173,9 @@
         </div>
 
         <div>
-          <h3 style="font-size: 1rem; color: var(--tsp-white);">Workspace &amp; Legal</h3>
+          <h2 class="footer-heading">Workspace &amp; Legal</h2>
           <ul class="footer-links">
-            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">TSP Workspace</a></li>
+            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">TSP Workspace<span class="sr-only"> (opens in a new tab)</span></a></li>
             <li><a href="/privacy">Privacy Policy</a></li>
             <li><a href="/terms">Terms of Use</a></li>
             <li><a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a></li>
@@ -191,15 +195,30 @@
       var btn = document.querySelector('.nav-toggle');
       var nav = document.getElementById('primary-nav');
       if (!btn || !nav) return;
-      btn.addEventListener('click', function () {
-        var open = nav.classList.toggle('is-open');
+      function setOpen(open, returnFocus) {
+        nav.classList.toggle('is-open', open);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && returnFocus) {
+          btn.focus();
+        }
+      }
+      btn.addEventListener('click', function () {
+        setOpen(!nav.classList.contains('is-open'), false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+          setOpen(false, true);
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (nav.classList.contains('is-open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+          setOpen(false, false);
+        }
       });
       var links = nav.querySelectorAll('a');
       for (var i = 0; i < links.length; i++) {
         links[i].addEventListener('click', function () {
-          nav.classList.remove('is-open');
-          btn.setAttribute('aria-expanded', 'false');
+          setOpen(false, false);
         });
       }
     })();

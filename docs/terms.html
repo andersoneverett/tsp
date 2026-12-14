@@ -18,10 +18,11 @@
   <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container nav-bar">
       <a class="brand-mark" href="/" aria-label="Teen Service Project Home">
-        <span class="brand-badge">tsp</span>
+        <span class="brand-badge" aria-hidden="true">tsp</span>
         <span class="brand-name">Teen Service Project</span>
       </a>
 
@@ -38,7 +39,7 @@
     </div>
   </header>
 
-  <main class="section section--paper">
+  <main id="main-content" tabindex="-1" class="section section--paper">
     <div class="container">
       <article class="prose-shell">
         <span class="eyebrow eyebrow--gold">Last Updated: December 2026</span>
@@ -86,21 +87,21 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand-mark" href="/">
-            <span class="brand-badge">tsp</span>
+          <a class="brand-mark" href="/" aria-label="Teen Service Project Home">
+            <span class="brand-badge" aria-hidden="true">tsp</span>
             <span class="brand-name" style="color: var(--tsp-white);">Teen Service Project</span>
           </a>
           <p style="margin-top: 14px; color: #CBD5E1; max-width: 380px;">
             Expanding access to paid service years for youth through research, advocacy, and local action.
           </p>
           <div class="social-row">
-            <a class="social-pill" href="https://www.instagram.com/teenserviceproject/" target="_blank" rel="noopener">Instagram</a>
-            <a class="social-pill" href="https://www.facebook.com/teenserviceproject" target="_blank" rel="noopener">Facebook</a>
+            <a class="social-pill" href="https://www.instagram.com/teenserviceproject/" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="social-pill" href="https://www.facebook.com/teenserviceproject" target="_blank" rel="noopener">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
         </div>
 
         <div>
-          <h3 style="font-size: 1rem; color: var(--tsp-white);">Explore</h3>
+          <h2 class="footer-heading">Explore</h2>
           <ul class="footer-links">
             <li><a href="/">Home</a></li>
             <li><a href="/research/">Research &amp; Policy Briefs</a></li>
@@ -109,9 +110,9 @@
         </div>
 
         <div>
-          <h3 style="font-size: 1rem; color: var(--tsp-white);">Workspace &amp; Legal</h3>
+          <h2 class="footer-heading">Workspace &amp; Legal</h2>
           <ul class="footer-links">
-            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">TSP Workspace</a></li>
+            <li><a href="https://app.teenserviceproject.org" target="_blank" rel="noopener">TSP Workspace<span class="sr-only"> (opens in a new tab)</span></a></li>
             <li><a href="/privacy">Privacy Policy</a></li>
             <li><a href="/terms">Terms of Use</a></li>
             <li><a href="mailto:teenserviceproject@gmail.com">teenserviceproject@gmail.com</a></li>
@@ -131,15 +132,30 @@
       var btn = document.querySelector('.nav-toggle');
       var nav = document.getElementById('primary-nav');
       if (!btn || !nav) return;
-      btn.addEventListener('click', function () {
-        var open = nav.classList.toggle('is-open');
+      function setOpen(open, returnFocus) {
+        nav.classList.toggle('is-open', open);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && returnFocus) {
+          btn.focus();
+        }
+      }
+      btn.addEventListener('click', function () {
+        setOpen(!nav.classList.contains('is-open'), false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+          setOpen(false, true);
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (nav.classList.contains('is-open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+          setOpen(false, false);
+        }
       });
       var links = nav.querySelectorAll('a');
       for (var i = 0; i < links.length; i++) {
         links[i].addEventListener('click', function () {
-          nav.classList.remove('is-open');
-          btn.setAttribute('aria-expanded', 'false');
+          setOpen(false, false);
         });
       }
     })();

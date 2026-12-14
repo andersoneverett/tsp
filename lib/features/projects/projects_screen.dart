@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/concept_card_widget.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tsp_card.dart';
@@ -93,7 +94,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        TspHeading(
                           'Stage 1: Scope & Ideate',
                           style: theme.textTheme.headlineSmall,
                         ),
@@ -118,7 +119,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               if (activeProject != null &&
                   stage1Card != null &&
                   stage2Card != null) ...[
-                Text(
+                TspHeading(
                   'Curriculum Labs (Stages 1 & 2) — ${activeProject.title}',
                   style: theme.textTheme.titleMedium,
                 ),
@@ -176,10 +177,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       controller: _searchCtrl,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
+                        labelText: 'Search projects or partners',
                         hintText: 'Search your projects or partners...',
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _searchCtrl.text.isNotEmpty
                             ? IconButton(
+                                tooltip: 'Clear search',
                                 onPressed: () {
                                   _searchCtrl.clear();
                                   setState(() {});
@@ -211,7 +214,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TspHeading(
                         'Start Your First High School Service Project',
                         style: theme.textTheme.titleLarge,
                       ),
@@ -292,7 +295,6 @@ class _ProjectCard extends StatelessWidget {
     final pct = (project.milestoneProgress * 100).round();
 
     return TspCard(
-      onTap: onTap,
       borderColor: isSelected ? AppColors.primary : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,6 +307,7 @@ class _ProjectCard extends StatelessWidget {
             children: [
               Wrap(
                 spacing: 8,
+                runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   StatusPill(
@@ -324,6 +327,10 @@ class _ProjectCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.primary.withAlpha(24),
                         borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.primary,
+                          width: 1.2,
+                        ),
                       ),
                       child: const Text(
                         'ACTIVE IN WORKSPACE',
@@ -344,11 +351,39 @@ class _ProjectCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(project.title, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            '${project.partnerOrg} • ${loggedHours.toStringAsFixed(1)} / ${project.targetHours.toStringAsFixed(0)} hrs',
-            style: theme.textTheme.bodyMedium,
+          Semantics(
+            button: true,
+            label: 'Open project ${project.title}',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TspHeading(
+                            project.title,
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ),
+                        const ExcludeSemantics(
+                          child: Icon(Icons.arrow_forward_rounded, size: 18),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${project.partnerOrg} • ${loggedHours.toStringAsFixed(1)} / ${project.targetHours.toStringAsFixed(0)} hrs',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 6),
           Text(project.communityNeed, style: theme.textTheme.bodySmall),
@@ -360,20 +395,25 @@ class _ProjectCard extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
+              SizedBox(
+                width: 240,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: LinearProgressIndicator(
                     value: project.milestoneProgress,
                     minHeight: 8,
-                    backgroundColor: theme.colorScheme.secondary.withAlpha(28),
+                    backgroundColor: AppColors.lightText.withAlpha(45),
                     color: theme.colorScheme.secondary,
+                    semanticsLabel: '${project.title} milestones progress',
+                    semanticsValue: '$pct%',
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
               Text(
                 '${project.milestones.length} Milestones • $pct%',
                 style: theme.textTheme.labelLarge,
@@ -400,6 +440,7 @@ class _CreateProjectDialog extends StatefulWidget {
 }
 
 class _CreateProjectDialogState extends State<_CreateProjectDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _needCtrl = TextEditingController();
   final TextEditingController _orgCtrl = TextEditingController();
@@ -426,6 +467,44 @@ class _CreateProjectDialogState extends State<_CreateProjectDialog> {
     super.dispose();
   }
 
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final now = DateTime.now();
+    final parsedHours = double.tryParse(_hoursCtrl.text.trim()) ?? 40;
+    Navigator.of(context).pop(
+      ServiceProject(
+        id: 'proj-${now.millisecondsSinceEpoch}',
+        userId: widget.userId,
+        title: _titleCtrl.text.trim(),
+        communityNeed: _needCtrl.text.trim().isEmpty
+            ? 'Student-led community service initiative.'
+            : _needCtrl.text.trim(),
+        partnerOrg: _orgCtrl.text.trim().isEmpty
+            ? 'Independent Local Site'
+            : _orgCtrl.text.trim(),
+        serviceTrack: _track,
+        startDate: now,
+        endDate: now.add(const Duration(days: 150)),
+        targetHours: parsedHours > 0 ? parsedHours : 40,
+        status: 'active',
+        issueAreas: const ['Community Action', 'Youth Leadership'],
+        milestones: [
+          if (_milestoneCtrl.text.trim().isNotEmpty)
+            ProjectMilestone(
+              id: 'ms-${now.millisecondsSinceEpoch}',
+              title: _milestoneCtrl.text.trim(),
+              metricLabel: _metricCtrl.text.trim().isEmpty
+                  ? 'Outputs'
+                  : _metricCtrl.text.trim(),
+              targetCount: 10,
+              currentCount: 0,
+            ),
+        ],
+        updatedAt: now,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -433,82 +512,91 @@ class _CreateProjectDialogState extends State<_CreateProjectDialog> {
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _titleCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Project title',
-                  hintText: 'e.g., Campus Food Pantry & Compost Drive',
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _titleCtrl,
+                  autofocus: true,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please enter a project title'
+                      : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Project title',
+                    hintText: 'e.g., Campus Food Pantry & Compost Drive',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _needCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Community need you are addressing',
-                  hintText: 'What local barrier or gap are you tackling?',
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _needCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Community need you are addressing',
+                    hintText: 'What local barrier or gap are you tackling?',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _orgCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Site / Community partner',
-                        hintText: 'e.g., Public Library',
-                      ),
+                const SizedBox(height: 12),
+                TspResponsivePair(
+                  breakpoint: 380,
+                  firstFlex: 2,
+                  secondFlex: 1,
+                  first: TextFormField(
+                    controller: _orgCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Site / Community partner',
+                      hintText: 'e.g., Public Library',
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 110,
-                    child: TextField(
-                      controller: _hoursCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Target hrs',
-                      ),
+                  second: TextFormField(
+                    controller: _hoursCtrl,
+                    keyboardType: TextInputType.number,
+                    validator: (v) {
+                      final parsed = double.tryParse(v?.trim() ?? '');
+                      if (parsed == null || parsed <= 0) {
+                        return 'Enter > 0';
+                      }
+                      return null;
+                    },
+                    decoration: const InputDecoration(
+                      labelText: 'Target hrs',
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                key: ValueKey(_track),
-                initialValue: _track,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Service track',
                 ),
-                items: [
-                  for (final t in UserProfile.serviceTracks)
-                    DropdownMenuItem(value: t, child: Text(t)),
-                ],
-                onChanged: (v) {
-                  if (v != null) setState(() => _track = v);
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _milestoneCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'First milestone goal',
-                  hintText: 'e.g., Host 8 neighborhood sessions',
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(_track),
+                  initialValue: _track,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Service track',
+                  ),
+                  items: [
+                    for (final t in UserProfile.serviceTracks)
+                      DropdownMenuItem(value: t, child: Text(t)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _track = v);
+                  },
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _metricCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Milestone output label',
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _milestoneCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'First milestone goal',
+                    hintText: 'e.g., Host 8 neighborhood sessions',
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _metricCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Milestone output label',
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -518,43 +606,7 @@ class _CreateProjectDialogState extends State<_CreateProjectDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () {
-            if (_titleCtrl.text.trim().isEmpty) return;
-            final now = DateTime.now();
-            final parsedHours = double.tryParse(_hoursCtrl.text.trim()) ?? 40;
-            Navigator.of(context).pop(
-              ServiceProject(
-                id: 'proj-${now.millisecondsSinceEpoch}',
-                userId: widget.userId,
-                title: _titleCtrl.text.trim(),
-                communityNeed: _needCtrl.text.trim().isEmpty
-                    ? 'Student-led community service initiative.'
-                    : _needCtrl.text.trim(),
-                partnerOrg: _orgCtrl.text.trim().isEmpty
-                    ? 'Independent Local Site'
-                    : _orgCtrl.text.trim(),
-                serviceTrack: _track,
-                startDate: now,
-                endDate: now.add(const Duration(days: 150)),
-                targetHours: parsedHours > 0 ? parsedHours : 40,
-                status: 'active',
-                issueAreas: const ['Community Action', 'Youth Leadership'],
-                milestones: [
-                  if (_milestoneCtrl.text.trim().isNotEmpty)
-                    ProjectMilestone(
-                      id: 'ms-${now.millisecondsSinceEpoch}',
-                      title: _milestoneCtrl.text.trim(),
-                      metricLabel: _metricCtrl.text.trim().isEmpty
-                          ? 'Outputs'
-                          : _metricCtrl.text.trim(),
-                      targetCount: 10,
-                      currentCount: 0,
-                    ),
-                ],
-                updatedAt: now,
-              ),
-            );
-          },
+          onPressed: _save,
           child: const Text('Save Project'),
         ),
       ],

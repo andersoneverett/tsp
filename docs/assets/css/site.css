@@ -5,7 +5,7 @@
 
 :root {
   --tsp-blue: #4AA1F2;
-  --tsp-blue-deep: #257FD6;
+  --tsp-blue-deep: #1A5699;
   --tsp-ink: #0F172A;
   --tsp-slate: #334155;
   --tsp-paper: #F4F1EA;
@@ -69,6 +69,54 @@ a {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -120px;
+  z-index: 1000;
+  padding: 12px 18px;
+  background: var(--tsp-gold);
+  color: var(--tsp-ink);
+  border: 3px solid var(--tsp-ink);
+  box-shadow: 4px 4px 0 var(--tsp-ink);
+  border-radius: 8px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  top: 14px;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.quarto-listing-category .category:focus-visible {
+  outline: 3px solid var(--tsp-ink);
+  outline-offset: 3px;
+}
+
+.section--dark a:focus-visible,
+.section--dark button:focus-visible,
+.ticker-wrap a:focus-visible,
+.ticker-wrap button:focus-visible,
+.site-footer a:focus-visible,
+footer.footer a:focus-visible {
+  outline: 3px solid var(--tsp-gold);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid Highlight;
+  }
 }
 
 /* Typography -------------------------------------------------------------- */
@@ -418,6 +466,9 @@ h4 {
 /* Ticker Bar -------------------------------------------------------------- */
 
 .ticker-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
   background: var(--tsp-ink);
   color: var(--tsp-white);
   border-top: var(--border-lg);
@@ -436,6 +487,27 @@ h4 {
   font-size: 0.92rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.ticker-track.is-paused {
+  animation-play-state: paused;
+}
+
+.ticker-pause-btn {
+  position: relative;
+  z-index: 2;
+  margin-left: 16px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: var(--tsp-gold);
+  color: var(--tsp-ink);
+  border: 2px solid var(--tsp-white);
+  border-radius: 8px;
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
 .ticker-track span {
@@ -458,11 +530,26 @@ h4 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn,
+  .btn:hover,
+  .btn:active {
+    transition: none;
+    transform: none;
+  }
+
   .ticker-track {
     animation: none;
     padding-left: 24px;
     flex-wrap: wrap;
     white-space: normal;
+  }
+
+  .ticker-pause-btn {
+    display: none;
   }
 }
 
@@ -831,6 +918,16 @@ h4 {
   }
 }
 
+.footer-heading {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-transform: none;
+  margin: 0;
+  color: var(--tsp-white);
+}
+
 .footer-links {
   list-style: none;
   margin: 12px 0 0;
@@ -928,7 +1025,7 @@ h4 {
 }
 
 #quarto-header .navbar-brand::before {
-  content: 'tsp';
+  content: 'tsp' / '';
   display: inline-flex;
   align-items: center;
   justify-content: center;

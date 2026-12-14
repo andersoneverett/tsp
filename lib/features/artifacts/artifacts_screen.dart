@@ -7,6 +7,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/external_links.dart';
 import '../../core/utils/web_print.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/concept_card_widget.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tsp_card.dart';
@@ -96,7 +97,7 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              TspHeading(
                                 'Stage 3: Career & College Artifacts',
                                 style: theme.textTheme.headlineSmall,
                               ),
@@ -114,17 +115,21 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final tab in const [
+                        for (final entry in const [
                           ('resume_bullets', 'Resume Bullets'),
                           ('college_essay', 'Common App & Essay'),
                           ('project_summary', 'Verification Packet'),
                           ('steward_handoff', 'Steward Handoff'),
-                        ])
-                          ChoiceChip(
-                            label: Text(tab.$2),
-                            selected: _selectedType == tab.$1,
-                            onSelected: (_) =>
-                                setState(() => _selectedType = tab.$1),
+                        ].indexed)
+                          Semantics(
+                            selected: _selectedType == entry.$2.$1,
+                            label: '${entry.$2.$2}, tab ${entry.$1 + 1} of 4',
+                            child: ChoiceChip(
+                              label: Text(entry.$2.$2),
+                              selected: _selectedType == entry.$2.$1,
+                              onSelected: (_) =>
+                                  setState(() => _selectedType = entry.$2.$1),
+                            ),
                           ),
                       ],
                     ),
@@ -197,14 +202,22 @@ class _ArtifactsScreenState extends State<ArtifactsScreen> {
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        TextButton(
-                          onPressed: () =>
-                              TspUrls.openExternal(TspUrls.privacy),
-                          child: const Text('Privacy Policy'),
+                        Semantics(
+                          link: true,
+                          hint: 'Opens in new window',
+                          child: TextButton(
+                            onPressed: () =>
+                                TspUrls.openExternal(TspUrls.privacy),
+                            child: const Text('Privacy Policy'),
+                          ),
                         ),
-                        TextButton(
-                          onPressed: () => TspUrls.openExternal(TspUrls.terms),
-                          child: const Text('Terms of Use'),
+                        Semantics(
+                          link: true,
+                          hint: 'Opens in new window',
+                          child: TextButton(
+                            onPressed: () => TspUrls.openExternal(TspUrls.terms),
+                            child: const Text('Terms of Use'),
+                          ),
                         ),
                       ],
                     ),
@@ -404,7 +417,10 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
                   if (canPrint)
                     OutlinedButton.icon(
                       onPressed: () {
-                        final printed = triggerBrowserPrint();
+                        final printed = triggerBrowserPrint(
+                          title: widget.artifact.title,
+                          textContent: _bodyCtrl.text,
+                        );
                         if (!printed && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -415,7 +431,9 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
                           );
                         }
                       },
-                      icon: const Icon(Icons.print_outlined, size: 17),
+                      icon: const ExcludeSemantics(
+                        child: Icon(Icons.print_outlined, size: 17),
+                      ),
                       label: const Text('Print / Save PDF'),
                     ),
                 ],
@@ -424,112 +442,170 @@ class _ArtifactEditorCardState extends State<_ArtifactEditorCard> {
           ),
           if (_copyConfirmation != null) ...[
             const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFCCFBF1),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.lightText, width: 1.5),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check_circle_outline,
-                    size: 17,
-                    color: AppColors.secondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _copyConfirmation!,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.lightText,
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFCCFBF1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.lightText, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    const ExcludeSemantics(
+                      child: Icon(
+                        Icons.check_circle_outline,
+                        size: 17,
+                        color: AppColors.secondary,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _copyConfirmation!,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.lightText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
           if (isEssay) ...[
             const SizedBox(height: 16),
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
               children: [
-                Expanded(
+                ExcludeSemantics(
                   child: Text(
                     'Common App Activity Description (150 chars max)',
                     style: theme.textTheme.labelLarge,
                   ),
                 ),
-                Text(
-                  '$charCount / 150',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: charCount > 150
-                        ? AppColors.danger
-                        : AppColors.secondary,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  onPressed: () => _copyText(
-                    _commonAppCtrl.text,
-                    'Copied Common App 150-char description!',
-                  ),
-                  icon: const Icon(Icons.copy_rounded, size: 15),
-                  label: const Text('Copy 150-char'),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (charCount > 150) ...[
+                            const Icon(
+                              Icons.error_outline,
+                              size: 15,
+                              color: AppColors.danger,
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(
+                            charCount > 150
+                                ? '$charCount / 150 (${charCount - 150} over limit)'
+                                : '$charCount / 150',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: charCount > 150
+                                  ? AppColors.danger
+                                  : AppColors.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _copyText(
+                        _commonAppCtrl.text,
+                        'Copied Common App 150-char description!',
+                      ),
+                      icon: const ExcludeSemantics(
+                        child: Icon(Icons.copy_rounded, size: 15),
+                      ),
+                      label: const Text('Copy 150-char'),
+                    ),
+                  ],
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            TextField(
-              controller: _commonAppCtrl,
-              maxLines: 2,
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                hintText:
-                    'Concise 150-character Common App Activities summary...',
+            Semantics(
+              label: 'Common App Activity Description (150 chars max)',
+              textField: true,
+              child: TextField(
+                controller: _commonAppCtrl,
+                maxLines: 2,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  hintText:
+                      'Concise 150-character Common App Activities summary...',
+                ),
               ),
             ),
           ],
           const SizedBox(height: 16),
-          Text(
-            isEssay
+          ExcludeSemantics(
+            child: Text(
+              isEssay
+                  ? '4-Part Reflection & Essay Outline'
+                  : widget.artifact.type == 'resume_bullets'
+                      ? 'Action-Verb Resume Bullets'
+                      : isHandoff
+                          ? 'Community Steward Handoff Brief Export Text'
+                          : 'Verified Service Summary Export Text',
+              style: theme.textTheme.labelLarge,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Semantics(
+            label: isEssay
                 ? '4-Part Reflection & Essay Outline'
                 : widget.artifact.type == 'resume_bullets'
                     ? 'Action-Verb Resume Bullets'
                     : isHandoff
                         ? 'Community Steward Handoff Brief Export Text'
                         : 'Verified Service Summary Export Text',
-            style: theme.textTheme.labelLarge,
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _bodyCtrl,
-            maxLines: 12,
-            decoration: const InputDecoration(
-              alignLabelWithHint: true,
-              hintText:
-                  'Click "Build Draft from Logs" above to assemble from your project & check-ins...',
+            textField: true,
+            child: TextField(
+              controller: _bodyCtrl,
+              maxLines: 12,
+              decoration: const InputDecoration(
+                alignLabelWithHint: true,
+                hintText:
+                    'Click "Build Draft from Logs" above to assemble from your project & check-ins...',
+              ),
             ),
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 10,
+            runSpacing: 8,
             children: [
               OutlinedButton.icon(
                 onPressed: widget.onRefreshFromLogs,
-                icon: const Icon(Icons.sync, size: 17),
+                icon: const ExcludeSemantics(
+                  child: Icon(Icons.sync, size: 17),
+                ),
                 label: const Text('Refresh from Logs'),
               ),
-              const Spacer(),
               FilledButton.icon(
                 onPressed: () =>
                     widget.onSave(_commonAppCtrl.text, _bodyCtrl.text),
-                icon: const Icon(Icons.save_outlined, size: 18),
+                icon: const ExcludeSemantics(
+                  child: Icon(Icons.save_outlined, size: 18),
+                ),
                 label: const Text('Save Draft'),
               ),
             ],
@@ -618,14 +694,18 @@ class _AdultVerificationCardState extends State<_AdultVerificationCard> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.verified_user_rounded,
-                    color: AppColors.lightText,
+                  const ExcludeSemantics(
+                    child: Icon(
+                      Icons.verified_user_rounded,
+                      color: AppColors.lightText,
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Adult Verification & Sign-Off',
-                    style: theme.textTheme.titleLarge,
+                  Flexible(
+                    child: TspHeading(
+                      'Adult Verification & Sign-Off',
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
                 ],
               ),
@@ -642,20 +722,25 @@ class _AdultVerificationCardState extends State<_AdultVerificationCard> {
           ),
           if (_bannerMessage != null) ...[
             const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFCCFBF1),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.lightText, width: 1.5),
-              ),
-              child: Text(
-                _bannerMessage!,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.lightText,
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFCCFBF1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.lightText, width: 1.5),
+                ),
+                child: Text(
+                  _bannerMessage!,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.lightText,
+                  ),
                 ),
               ),
             ),
@@ -819,10 +904,16 @@ class _VerificationRoleRow extends StatelessWidget {
                   icon: const Icon(Icons.copy_rounded, size: 16),
                   label: const Text('Copy Link & Message'),
                 ),
-                OutlinedButton.icon(
-                  onPressed: onEmailDraft,
-                  icon: const Icon(Icons.email_outlined, size: 16),
-                  label: const Text('Open Email Draft'),
+                Semantics(
+                  link: true,
+                  hint: 'Opens email application',
+                  child: OutlinedButton.icon(
+                    onPressed: onEmailDraft,
+                    icon: const ExcludeSemantics(
+                      child: Icon(Icons.email_outlined, size: 16),
+                    ),
+                    label: const Text('Open Email Draft'),
+                  ),
                 ),
                 if (isDemoMode)
                   OutlinedButton.icon(
@@ -986,6 +1077,7 @@ class _RequestVerificationDialogState
               const SizedBox(height: 14),
               TextField(
                 controller: _nameCtrl,
+                autofocus: true,
                 decoration: const InputDecoration(
                   labelText: 'Verifier full name',
                   hintText: 'e.g., Ms. Rosa Ortiz',
@@ -1015,11 +1107,15 @@ class _RequestVerificationDialogState
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(
-                  _error!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.w700,
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

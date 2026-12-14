@@ -28,6 +28,8 @@ Summarize the 3 headline quantitative takeaways here in plain English for policy
 ```{r}
 #| label: setup-and-summary
 #| eval: false
+#| fig-cap: "Summary benchmark chart caption."
+#| fig-alt: "Describe chart axes, series, and the key quantitative finding."
 library(tidyverse)
 
 # Load cleaned public dataset and render summary table or chart

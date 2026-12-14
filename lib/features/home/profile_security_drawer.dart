@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/external_links.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/tsp_card.dart';
 import '../../models/models.dart';
@@ -11,29 +12,42 @@ class ProfileSecurityDrawer extends StatefulWidget {
   const ProfileSecurityDrawer({super.key});
 
   static Future<void> show(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width >= 680) {
+    final size = MediaQuery.sizeOf(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (size.width >= 680) {
       return showGeneralDialog<void>(
         context: context,
         barrierDismissible: true,
         barrierLabel: 'Profile and Security',
         barrierColor: Colors.black54,
-        transitionDuration: const Duration(milliseconds: 220),
+        transitionDuration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
         pageBuilder: (dialogContext, _, __) {
           return Align(
             alignment: Alignment.centerRight,
-            child: Material(
-              color: Theme.of(dialogContext).colorScheme.surface,
-              elevation: 16,
-              child: const SizedBox(
-                width: 440,
-                height: double.infinity,
-                child: SafeArea(child: ProfileSecurityDrawer()),
+            child: Semantics(
+              scopesRoute: true,
+              explicitChildNodes: true,
+              namesRoute: true,
+              label: 'Profile and Security settings drawer',
+              child: FocusScope(
+                autofocus: true,
+                child: Material(
+                  color: Theme.of(dialogContext).colorScheme.surface,
+                  elevation: 16,
+                  child: const SizedBox(
+                    width: 440,
+                    height: double.infinity,
+                    child: SafeArea(child: ProfileSecurityDrawer()),
+                  ),
+                ),
               ),
             ),
           );
         },
         transitionBuilder: (context, animation, _, child) {
+          if (reduceMotion) return child;
           final offset = Tween<Offset>(
             begin: const Offset(1, 0),
             end: Offset.zero,
@@ -50,9 +64,11 @@ class ProfileSecurityDrawer extends StatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => const SizedBox(
-        height: 680,
-        child: ProfileSecurityDrawer(),
+      builder: (sheetCtx) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.9,
+        ),
+        child: const ProfileSecurityDrawer(),
       ),
     );
   }
@@ -123,14 +139,16 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
           padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: AppColors.brandBlue.withAlpha(46),
-                child: Text(
-                  user.initials,
-                  style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+              ExcludeSemantics(
+                child: CircleAvatar(
+                  radius: 22,
+                  backgroundColor: AppColors.brandBlue.withAlpha(55),
+                  child: Text(
+                    user.initials,
+                    style: const TextStyle(
+                      color: AppColors.lightText,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -139,7 +157,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user.fullName, style: theme.textTheme.titleMedium),
+                    TspHeading(user.fullName, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 2),
                     Text(
                       '${user.serviceTrack} • Class of ${user.targetTransitionYear}',
@@ -149,7 +167,8 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 ),
               ),
               IconButton(
-                tooltip: 'Close',
+                autofocus: true,
+                tooltip: 'Close Profile and Security settings',
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close),
               ),
@@ -161,27 +180,22 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text(
+              const TspHeading(
                 'High School Track & College Goals',
-                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _firstNameCtrl,
-                      decoration: const InputDecoration(labelText: 'First name'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _lastNameCtrl,
-                      decoration: const InputDecoration(labelText: 'Last name'),
-                    ),
-                  ),
-                ],
+              TspResponsivePair(
+                breakpoint: 360,
+                first: TextField(
+                  controller: _firstNameCtrl,
+                  autofillHints: const [AutofillHints.givenName],
+                  decoration: const InputDecoration(labelText: 'First name'),
+                ),
+                second: TextField(
+                  controller: _lastNameCtrl,
+                  autofillHints: const [AutofillHints.familyName],
+                  decoration: const InputDecoration(labelText: 'Last name'),
+                ),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -198,27 +212,22 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 },
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _transitionYearCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Target graduation year',
-                        hintText: 'e.g., 2027',
-                      ),
-                    ),
+              TspResponsivePair(
+                breakpoint: 360,
+                firstFlex: 2,
+                secondFlex: 1,
+                first: TextField(
+                  controller: _transitionYearCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Target graduation year',
+                    hintText: 'e.g., 2027',
                   ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 96,
-                    child: TextField(
-                      controller: _ageCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Age'),
-                    ),
-                  ),
-                ],
+                ),
+                second: TextField(
+                  controller: _ageCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Age'),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -230,28 +239,26 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _pronounsCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Pronouns',
-                        hintText: 'e.g., she/her',
-                      ),
+              TspResponsivePair(
+                breakpoint: 360,
+                first: TextField(
+                  controller: _pronounsCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Pronouns',
+                    hintText: 'e.g., she/her',
+                  ),
+                ),
+                second: Semantics(
+                  readOnly: true,
+                  child: TextFormField(
+                    initialValue: user.email,
+                    readOnly: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Account email',
+                      helperText: 'Managed by sign-in provider',
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      initialValue: user.email,
-                      readOnly: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Account email',
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 12),
               Align(
@@ -276,7 +283,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text(
+              TspHeading(
                 'Account Security',
                 style: theme.textTheme.titleMedium,
               ),
@@ -326,7 +333,7 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: TspHeading(
                       'Optional Privacy Demographics',
                       style: theme.textTheme.titleMedium,
                     ),
@@ -406,15 +413,27 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  TextButton.icon(
-                    onPressed: () => TspUrls.openExternal(TspUrls.privacy),
-                    icon: const Icon(Icons.open_in_new, size: 15),
-                    label: const Text('Privacy Policy'),
+                  Semantics(
+                    link: true,
+                    hint: 'Opens in new window',
+                    child: TextButton.icon(
+                      onPressed: () => TspUrls.openExternal(TspUrls.privacy),
+                      icon: const ExcludeSemantics(
+                        child: Icon(Icons.open_in_new, size: 15),
+                      ),
+                      label: const Text('Privacy Policy'),
+                    ),
                   ),
-                  TextButton.icon(
-                    onPressed: () => TspUrls.openExternal(TspUrls.terms),
-                    icon: const Icon(Icons.open_in_new, size: 15),
-                    label: const Text('Terms of Use'),
+                  Semantics(
+                    link: true,
+                    hint: 'Opens in new window',
+                    child: TextButton.icon(
+                      onPressed: () => TspUrls.openExternal(TspUrls.terms),
+                      icon: const ExcludeSemantics(
+                        child: Icon(Icons.open_in_new, size: 15),
+                      ),
+                      label: const Text('Terms of Use'),
+                    ),
                   ),
                 ],
               ),
@@ -422,13 +441,15 @@ class _ProfileSecurityDrawerState extends State<ProfileSecurityDrawer> {
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.danger,
-                  side: BorderSide(color: AppColors.danger.withAlpha(90)),
+                  side: const BorderSide(color: AppColors.danger, width: 2),
                 ),
                 onPressed: () async {
                   Navigator.of(context).pop();
                   await state.signOut();
                 },
-                icon: const Icon(Icons.logout, size: 18),
+                icon: const ExcludeSemantics(
+                  child: Icon(Icons.logout, size: 18),
+                ),
                 label: const Text('Sign Out / Exit Preview'),
               ),
             ],

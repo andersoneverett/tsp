@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/a11y_helpers.dart';
 import '../../core/widgets/concept_card_widget.dart';
 import '../../core/widgets/progress_ring.dart';
 import '../../core/widgets/tsp_card.dart';
@@ -56,7 +57,7 @@ class CheckInsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  TspHeading(
                     'No Active Service Project Yet',
                     style: theme.textTheme.titleLarge,
                   ),
@@ -125,7 +126,7 @@ class CheckInsScreen extends StatelessWidget {
                     final info = Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        TspHeading(
                           'Stage 2: Log & Reflect (Milestone Check-Ins)',
                           style: theme.textTheme.headlineSmall,
                         ),
@@ -141,7 +142,6 @@ class CheckInsScreen extends StatelessWidget {
                           children: [
                             for (final cat in MilestoneCheckIn.categories)
                               Chip(
-                                visualDensity: VisualDensity.compact,
                                 label: Text(
                                   '$cat: ${state.hoursByCategory(project.id, cat).toStringAsFixed(1)}h',
                                   style: const TextStyle(fontSize: 12),
@@ -156,21 +156,23 @@ class CheckInsScreen extends StatelessWidget {
                       progress: progress,
                       size: 74,
                       color: AppColors.primary,
+                      semanticLabel: 'Project hours progress',
                     );
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (isNarrow) ...[
-                          selector,
-                          const SizedBox(height: 14),
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(child: info),
                               const SizedBox(width: 12),
                               ring,
                             ],
                           ),
+                          const SizedBox(height: 14),
+                          selector,
                         ] else
                           Row(
                             children: [
@@ -255,7 +257,7 @@ class CheckInsScreen extends StatelessWidget {
                 const SizedBox(height: 20),
               ],
 
-              Text(
+              TspHeading(
                 'Check-In Timeline (${checkIns.length})',
                 style: theme.textTheme.titleLarge,
               ),
@@ -267,7 +269,7 @@ class CheckInsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TspHeading(
                         'Log Your First Milestone Check-In',
                         style: theme.textTheme.titleLarge,
                       ),
@@ -290,7 +292,19 @@ class CheckInsScreen extends StatelessWidget {
                 for (final item in checkIns) ...[
                   _CheckInCard(
                     item: item,
-                    onDelete: () => state.deleteCheckIn(item.id),
+                    onDelete: () {
+                      state.deleteCheckIn(item.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Deleted "${item.title}".'),
+                          action: SnackBarAction(
+                            label: 'Undo',
+                            textColor: AppColors.civicGold,
+                            onPressed: () => state.logMilestoneCheckIn(item),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -315,41 +329,52 @@ class _CheckInCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.brandBlue.withAlpha(30),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${DateFormat.yMMMd().format(item.date)} • ${item.hoursLogged.toStringAsFixed(1)}h',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.brandBlue.withAlpha(30),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${DateFormat.yMMMd().format(item.date)} • ${item.hoursLogged.toStringAsFixed(1)}h',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                ),
+                  Chip(
+                    label: Text(
+                      item.category,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Chip(
-                visualDensity: VisualDensity.compact,
-                label: Text(
-                  item.category,
-                  style: const TextStyle(fontSize: 11.5),
-                ),
-              ),
-              const Spacer(),
               IconButton(
-                tooltip: 'Delete check-in',
+                tooltip: 'Delete check-in ${item.title}',
                 onPressed: onDelete,
                 icon: const Icon(Icons.delete_outline, size: 19),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(item.title, style: theme.textTheme.titleLarge),
+          TspHeading(item.title, style: theme.textTheme.titleLarge),
           if (item.listeningPartner.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -427,6 +452,7 @@ class _LogCheckInDialog extends StatefulWidget {
 }
 
 class _LogCheckInDialogState extends State<_LogCheckInDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _hoursCtrl = TextEditingController(text: '3.0');
   final TextEditingController _partnerCtrl = TextEditingController();
@@ -459,6 +485,32 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
     super.dispose();
   }
 
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final now = DateTime.now();
+    final hrs =
+        (double.tryParse(_hoursCtrl.text.trim()) ?? 1.0).clamp(0.25, 24.0);
+    Navigator.of(context).pop(
+      MilestoneCheckIn(
+        id: 'ci-${now.millisecondsSinceEpoch}',
+        userId: widget.userId,
+        projectId: widget.project.id,
+        date: now,
+        title: _titleCtrl.text.trim(),
+        hoursLogged: hrs,
+        category: _category,
+        milestoneId: _milestoneId,
+        milestoneDelta: _milestoneDelta,
+        listeningPartner: _partnerCtrl.text.trim(),
+        stakeholderInsight: _listeningCtrl.text.trim(),
+        impactReflection: _reflectionCtrl.text.trim(),
+        evidenceNote: _evidenceCtrl.text.trim(),
+        nextStep: _nextStepCtrl.text.trim(),
+        createdAt: now,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -466,141 +518,146 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
       content: SizedBox(
         width: 500,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _titleCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Session or milestone title',
-                  hintText: 'e.g., Hosted Thursday Peer Tech Clinic',
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  SizedBox(
-                    width: 110,
-                    child: TextField(
-                      controller: _hoursCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(labelText: 'Hours'),
-                    ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  controller: _titleCtrl,
+                  autofocus: true,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Please enter a session or milestone title'
+                      : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Session or milestone title',
+                    hintText: 'e.g., Hosted Thursday Peer Tech Clinic',
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      key: ValueKey(_category),
-                      initialValue: _category,
+                ),
+                const SizedBox(height: 12),
+                TspResponsivePair(
+                  breakpoint: 380,
+                  firstFlex: 1,
+                  secondFlex: 2,
+                  first: TextFormField(
+                    controller: _hoursCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (v) {
+                      final hrs = double.tryParse(v?.trim() ?? '');
+                      if (hrs == null || hrs <= 0 || hrs > 24) {
+                        return '0.25–24h';
+                      }
+                      return null;
+                    },
+                    decoration: const InputDecoration(labelText: 'Hours'),
+                  ),
+                  second: DropdownButtonFormField<String>(
+                    key: ValueKey(_category),
+                    initialValue: _category,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Activity type',
+                    ),
+                    items: [
+                      for (final cat in MilestoneCheckIn.categories)
+                        DropdownMenuItem(value: cat, child: Text(cat)),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _category = v);
+                    },
+                  ),
+                ),
+                if (widget.project.milestones.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  TspResponsivePair(
+                    breakpoint: 380,
+                    firstFlex: 2,
+                    secondFlex: 1,
+                    first: DropdownButtonFormField<String>(
+                      key: ValueKey(_milestoneId),
+                      initialValue: _milestoneId,
                       isExpanded: true,
                       decoration: const InputDecoration(
-                        labelText: 'Activity type',
+                        labelText: 'Linked milestone',
                       ),
                       items: [
-                        for (final cat in MilestoneCheckIn.categories)
-                          DropdownMenuItem(value: cat, child: Text(cat)),
+                        for (final m in widget.project.milestones)
+                          DropdownMenuItem(
+                            value: m.id,
+                            child: Text(
+                              m.title,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _milestoneId = v),
+                    ),
+                    second: DropdownButtonFormField<int>(
+                      key: ValueKey(_milestoneDelta),
+                      initialValue: _milestoneDelta,
+                      decoration: const InputDecoration(
+                        labelText: 'Progress',
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 0, child: Text('+0')),
+                        DropdownMenuItem(value: 1, child: Text('+1')),
+                        DropdownMenuItem(value: 2, child: Text('+2')),
+                        DropdownMenuItem(value: 5, child: Text('+5')),
+                        DropdownMenuItem(value: 10, child: Text('+10')),
                       ],
                       onChanged: (v) {
-                        if (v != null) setState(() => _category = v);
+                        if (v != null) setState(() => _milestoneDelta = v);
                       },
                     ),
                   ),
                 ],
-              ),
-              if (widget.project.milestones.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: ValueKey(_milestoneId),
-                        initialValue: _milestoneId,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Linked milestone',
-                        ),
-                        items: [
-                          for (final m in widget.project.milestones)
-                            DropdownMenuItem(
-                              value: m.id,
-                              child: Text(
-                                m.title,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (v) => setState(() => _milestoneId = v),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 100,
-                      child: DropdownButtonFormField<int>(
-                        key: ValueKey(_milestoneDelta),
-                        initialValue: _milestoneDelta,
-                        decoration: const InputDecoration(
-                          labelText: 'Progress',
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 0, child: Text('+0')),
-                          DropdownMenuItem(value: 1, child: Text('+1')),
-                          DropdownMenuItem(value: 2, child: Text('+2')),
-                          DropdownMenuItem(value: 5, child: Text('+5')),
-                          DropdownMenuItem(value: 10, child: Text('+10')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) setState(() => _milestoneDelta = v);
-                        },
-                      ),
-                    ),
-                  ],
+                TextFormField(
+                  controller: _partnerCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Community Member / Steward Engaged',
+                    hintText:
+                        'e.g., Ms. Rosa Ortiz or 9th-grade homework club peers',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _listeningCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Stakeholder Listening insight',
+                    hintText: 'What did peers, neighbors, or partners share?',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _reflectionCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Impact Reflection (outcomes & skills)',
+                    hintText: 'What changed or what skill did you strengthen?',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _evidenceCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Tangible Evidence / Output Produced',
+                    hintText: 'e.g., 15 flyers distributed, 4 laptops set up',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _nextStepCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Next concrete step',
+                  ),
                 ),
               ],
-              const SizedBox(height: 12),
-              TextField(
-                controller: _partnerCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Community Member / Steward Engaged',
-                  hintText: 'e.g., Ms. Rosa Ortiz or 9th-grade homework club peers',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _listeningCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Stakeholder Listening insight',
-                  hintText: 'What did peers, neighbors, or partners share?',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _reflectionCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Impact Reflection (outcomes & skills)',
-                  hintText: 'What changed or what skill did you strengthen?',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _evidenceCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Tangible Evidence / Output Produced',
-                  hintText: 'e.g., 15 flyers distributed, 4 laptops set up',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _nextStepCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Next concrete step',
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -610,31 +667,7 @@ class _LogCheckInDialogState extends State<_LogCheckInDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () {
-            if (_titleCtrl.text.trim().isEmpty) return;
-            final now = DateTime.now();
-            final hrs =
-                (double.tryParse(_hoursCtrl.text.trim()) ?? 1.0).clamp(0.25, 24.0);
-            Navigator.of(context).pop(
-              MilestoneCheckIn(
-                id: 'ci-${now.millisecondsSinceEpoch}',
-                userId: widget.userId,
-                projectId: widget.project.id,
-                date: now,
-                title: _titleCtrl.text.trim(),
-                hoursLogged: hrs,
-                category: _category,
-                milestoneId: _milestoneId,
-                milestoneDelta: _milestoneDelta,
-                listeningPartner: _partnerCtrl.text.trim(),
-                stakeholderInsight: _listeningCtrl.text.trim(),
-                impactReflection: _reflectionCtrl.text.trim(),
-                evidenceNote: _evidenceCtrl.text.trim(),
-                nextStep: _nextStepCtrl.text.trim(),
-                createdAt: now,
-              ),
-            );
-          },
+          onPressed: _save,
           child: const Text('Save Check-In'),
         ),
       ],
