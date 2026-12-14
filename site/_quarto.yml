@@ -17,16 +17,33 @@ website:
     left:
       - text: "Mission"
         href: /#vision
-      - text: "Two Pillars"
-        href: /#pillars
+      - text: "How It Works"
+        href: /#program
       - text: "Research"
         href: /research/
     right:
       - text: "Join the Movement"
         href: /#join
   page-footer:
-    left: "Independent research, advocacy, and youth service-learning initiative—not a 501(c)(3), school, or placement agency. © 2026 Teen Service Project"
+    left: "© 2026 Teen Service Project — Expanding access to meaningful youth service through structure, proof, research, and local action."
     center:
+      - text: "Home"
+        href: /
+      - text: "How It Works"
+        href: /#program
+      - text: "Research"
+        href: /research/
+      - text: "Workspace"
+        href: https://app.teenserviceproject.org
+        target: _blank
+        rel: noopener
+      - text: "Get Updates"
+        href: /#join
+    right:
+      - text: "Privacy"
+        href: /privacy
+      - text: "Terms"
+        href: /terms
       - text: "Instagram"
         href: https://www.instagram.com/teenserviceproject/
         target: _blank
@@ -35,19 +52,10 @@ website:
         href: https://www.facebook.com/teenserviceproject
         target: _blank
         rel: noopener
-      - text: "Get Updates"
-        href: /#join
-    right:
-      - text: "TSP Workspace"
-        href: https://app.teenserviceproject.org
+      - text: "TikTok"
+        href: https://www.tiktok.com/@teenserviceproject
         target: _blank
         rel: noopener
-      - text: "Privacy"
-        href: /privacy
-      - text: "Terms"
-        href: /terms
-      - text: "teenserviceproject@gmail.com"
-        href: mailto:teenserviceproject@gmail.com
 
 format:
   html:

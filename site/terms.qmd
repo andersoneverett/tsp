@@ -23,7 +23,7 @@ header-includes: |
 
       <h2>1. Nature of the Initiative</h2>
       <p>
-        Teen Service Project is an independent policy research, advocacy, and civic-tech initiative. TSP is <strong>not</strong> a job placement agency, an accredited school or university, a government agency, or a 501(c)(3) tax-exempt nonprofit, and we do not solicit donations.
+        Teen Service Project is an independent policy research, advocacy, and civic-tech initiative. TSP is <strong>not</strong> a job placement agency, an accredited school or university, or a government agency.
       </p>
 
       <h2>2. User Ownership of Content</h2>
